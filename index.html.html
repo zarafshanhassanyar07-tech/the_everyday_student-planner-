@@ -1,0 +1,3534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5E715D" />
+  <meta name="description" content="The Everyday Student Planner — A 100% free, offline-first, privacy-respecting academic year planner and productivity PWA for university and college students." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Student Planner" />
+  <title>The Everyday Student Planner — Free Offline Academic Year PWA</title>
+
+  <!-- Dynamic Manifest & App Icon placeholders populated on boot -->
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" href="" />
+
+  <!-- Editorial & Technical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F9F6F0',
+            paper: '#FFFDF9',
+            beige: '#EFECE6',
+            sand: '#E2DDD3',
+            taupe: '#A89F94',
+            espresso: '#2C241E',
+            mocha: '#5A4E44',
+            sage: {
+              DEFAULT: '#5E715D',
+              light: '#E8EDE7',
+              muted: '#94A693',
+              dark: '#465645'
+            },
+            terracotta: '#B56B56',
+            ochre: '#B88B4A'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(44, 36, 30, 0.05)',
+            card: '0 2px 10px rgba(44, 36, 30, 0.03)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #F9F6F0;
+      --bg-paper: #FFFDF9;
+      --bg-beige: #EFECE6;
+      --border-sand: #E2DDD3;
+      --text-espresso: #2C241E;
+      --text-mocha: #5A4E44;
+      --accent-sage: #5E715D;
+      --accent-sage-light: #E8EDE7;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-espresso);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F9F6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5CEC2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A89F94;
+    }
+
+    /* Seamless editorial inputs */
+    .editorial-input {
+      background: transparent;
+      border-bottom: 1px solid #E2DDD3;
+      transition: all 0.2s ease;
+    }
+    .editorial-input:focus {
+      outline: none;
+      border-bottom-color: #5E715D;
+      background: rgba(232, 237, 231, 0.25);
+    }
+
+    .soft-field {
+      background-color: #F9F6F0;
+      border: 1px solid #E2DDD3;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .soft-field:focus {
+      outline: none;
+      border-color: #5E715D;
+      background-color: #FFFDF9;
+      box-shadow: 0 0 0 3px rgba(94, 113, 93, 0.14);
+    }
+
+    /* Custom Sage Checkbox */
+    .sage-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 1.5px solid #A89F94;
+      border-radius: 0.35rem;
+      background-color: #FFFDF9;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .sage-checkbox:checked {
+      background-color: #5E715D;
+      border-color: #5E715D;
+    }
+    .sage-checkbox:checked::after {
+      content: '';
+      width: 0.35rem;
+      height: 0.6rem;
+      border: solid #FFFDF9;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 1px;
+    }
+
+    /* Print / PDF Optimization */
+    @media print {
+      #sidebar, #mobile-header, #mobile-bottom-nav, .no-print {
+        display: none !important;
+      }
+      #main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #1A1512 !important;
+      }
+      .planner-card {
+        box-shadow: none !important;
+        border: 1px solid #DCD4C8 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-sage-light selection:text-espresso pb-20 lg:pb-0">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-espresso text-cream px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-mocha/40">
+      <span class="w-2 h-2 rounded-full bg-sage-muted"></span>
+      <span id="toast-msg">Saved to device</span>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation / Input Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-50 bg-espresso/45 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper border border-sand rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 id="modal-title" class="text-2xl font-semibold text-espresso mb-2">Confirm Action</h3>
+      <p id="modal-body" class="text-sm text-mocha mb-5 leading-relaxed">Are you sure?</p>
+      <div id="modal-input-wrap" class="hidden mb-5">
+        <input id="modal-input" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm text-espresso" placeholder="Enter text..." />
+      </div>
+      <div class="flex justify-end gap-2.5">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-mocha hover:bg-beige transition">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-espresso text-cream hover:bg-mocha transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install, Hosting & Source Bundle Modal -->
+  <div id="pwa-info-modal" class="fixed inset-0 z-50 bg-espresso/45 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+    <div class="bg-paper border border-sand rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-start justify-between gap-4 border-b border-sand pb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-sage-dark bg-sage-light px-2.5 py-1 rounded-full">100% Free Forever · Offline-First PWA</span>
+          <h3 class="text-3xl font-semibold text-espresso mt-2">Install & Deploy The Everyday Student Planner</h3>
+        </div>
+        <button onclick="closePwaModal()" class="p-2 rounded-xl bg-beige text-mocha hover:text-espresso transition">✕</button>
+      </div>
+
+      <!-- Native Install Action -->
+      <div class="p-4 rounded-2xl bg-sage-light/60 border border-sage/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="font-semibold text-espresso text-sm">Install App on This Device</h4>
+          <p id="pwa-install-hint" class="text-xs text-mocha mt-1">Install to your home screen or desktop for offline access without a browser bar.</p>
+        </div>
+        <button id="modal-install-btn" class="px-4 py-2.5 rounded-xl bg-sage text-paper text-xs font-semibold hover:bg-sage-dark transition shrink-0 shadow-xs">
+          Install App Now
+        </button>
+      </div>
+
+      <!-- Device Installation Steps -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-cream border border-sand space-y-1.5">
+          <p class="font-bold text-espresso uppercase tracking-wider text-[11px]">Android & Desktop (Chrome / Edge)</p>
+          <p class="text-mocha leading-relaxed">Click <strong>"Install App Now"</strong> above or tap the <strong>Install icon</strong> in your browser's address bar. Once installed, it opens like a native app and works completely offline.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-cream border border-sand space-y-1.5">
+          <p class="font-bold text-espresso uppercase tracking-wider text-[11px]">iPhone & iPad (Safari)</p>
+          <p class="text-mocha leading-relaxed">Tap the <strong>Share button</strong> (square with upward arrow) at the bottom of Safari, scroll down, and tap <strong>"Add to Home Screen"</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Download Separated Project Files for Free Public Hosting -->
+      <div class="p-5 rounded-2xl bg-beige/70 border border-sand space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h4 class="font-editorial text-2xl font-semibold text-espresso">Download Complete Multi-File PWA Source Code</h4>
+            <p class="text-xs text-mocha">Export clean, separated files ready to host free for students worldwide on GitHub Pages, Cloudflare Pages, or Netlify.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button onclick="downloadBundleFiles()" class="px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-semibold hover:bg-mocha transition">
+            Download All Project Files (7 Files)
+          </button>
+          <button onclick="downloadSingleFile('service-worker.js')" class="px-3 py-2 rounded-xl bg-paper border border-sand text-xs font-medium text-espresso hover:bg-cream transition">
+            service-worker.js
+          </button>
+          <button onclick="downloadSingleFile('manifest.json')" class="px-3 py-2 rounded-xl bg-paper border border-sand text-xs font-medium text-espresso hover:bg-cream transition">
+            manifest.json
+          </button>
+          <button onclick="downloadSingleFile('icon-512.svg')" class="px-3 py-2 rounded-xl bg-paper border border-sand text-xs font-medium text-espresso hover:bg-cream transition">
+            icon-512.svg
+          </button>
+        </div>
+        <div class="text-[11px] text-mocha bg-paper/80 p-3 rounded-xl border border-sand/80 leading-relaxed">
+          <strong>Free Hosting Guide (GitHub Pages / Cloudflare Pages):</strong> Create a free GitHub repository, upload the downloaded files (<code class="font-code">index.html</code>, <code class="font-code">manifest.json</code>, <code class="font-code">service-worker.js</code>, <code class="font-code">icon-192.svg</code>, <code class="font-code">icon-512.svg</code>, <code class="font-code">README.md</code>), and enable <strong>Settings → Pages</strong>. Your free HTTPS PWA goes live immediately with zero monthly fees.
+        </div>
+      </div>
+
+      <!-- Privacy Pledge -->
+      <div class="text-xs text-mocha border-t border-sand pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span><strong>Privacy Guarantee:</strong> Stored locally in IndexedDB on your device. Zero tracking, zero accounts, zero ads.</span>
+        <button onclick="closePwaModal()" class="px-4 py-2 rounded-xl bg-espresso text-cream font-medium self-end sm:self-auto">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Top Header -->
+  <header id="mobile-header" class="lg:hidden sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-sand px-4 py-3 flex items-center justify-between no-print">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" aria-label="Open Navigation" class="p-2 rounded-xl bg-beige text-espresso hover:bg-sand transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div>
+        <span class="font-editorial text-lg font-bold text-espresso block leading-none">The Everyday Student</span>
+        <span class="text-[10px] uppercase tracking-widest text-mocha">Free Offline PWA</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="mobile-net-badge" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-medium bg-sage-light text-sage-dark">
+        <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+        <span>Online</span>
+      </span>
+      <button onclick="openPwaModal()" class="px-2.5 py-1 rounded-full bg-espresso text-cream text-[11px] font-semibold">Install</button>
+    </div>
+  </header>
+
+  <!-- Sidebar Overlay on Mobile -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-espresso/30 z-30 hidden lg:hidden no-print"></div>
+
+  <!-- Left Navigation Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-paper border-r border-sand flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out no-print">
+    <div class="p-5 overflow-y-auto flex-1">
+      <!-- Brand Header -->
+      <div class="pb-4 mb-4 border-b border-sand">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-sage-dark bg-sage-light px-2.5 py-1 rounded-full">Free PWA · No Ads</span>
+          <span id="desktop-net-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sage-dark bg-cream border border-sand px-2.5 py-0.5 rounded-full">
+            <span id="desktop-net-dot" class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+            <span id="desktop-net-text">Online</span>
+          </span>
+          <button id="close-sidebar-btn" class="lg:hidden p-1 text-mocha hover:text-espresso rounded-lg">✕</button>
+        </div>
+        <h1 class="font-editorial text-2xl font-bold text-espresso mt-3 leading-tight">The Everyday Student Planner</h1>
+        <p class="text-xs text-mocha mt-1">Complete Academic Year System</p>
+      </div>
+
+      <!-- Install & Source CTA -->
+      <button id="sidebar-install-cta" onclick="openPwaModal()" class="w-full mb-4 px-3.5 py-2.5 rounded-xl bg-sage-light/80 hover:bg-sage hover:text-paper text-sage-dark border border-sage/30 text-xs font-semibold transition flex items-center justify-between">
+        <span class="flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span>Install Offline App / Source</span>
+        </span>
+        <span>→</span>
+      </button>
+
+      <!-- Primary Navigation -->
+      <nav class="space-y-1">
+        <p class="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-taupe mb-1.5">Academic Workspace</p>
+
+        <button data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-nav="daily" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <span>Daily Planner</span>
+          </span>
+          <span class="text-[10px] bg-sage-light text-sage-dark px-2 py-0.5 rounded-full font-semibold">Today</span>
+        </button>
+
+        <button data-nav="weekly" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Weekly & Timetable</span>
+        </button>
+
+        <button data-nav="monthly" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <span>Monthly Planner</span>
+          </span>
+          <span class="text-[10px] bg-beige text-mocha px-2 py-0.5 rounded-full font-semibold">12 Mo</span>
+        </button>
+
+        <button data-nav="annual" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Annual Overview</span>
+        </button>
+
+        <button data-nav="courses" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Courses, Exams & CGPA</span>
+        </button>
+
+        <button data-nav="notes" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span>Notes, Reading & Projects</span>
+        </button>
+
+        <button data-nav="productivity" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Focus Timer & Wellness</span>
+        </button>
+
+        <button data-nav="profile" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Profile & Privacy</span>
+        </button>
+      </nav>
+
+      <!-- Quick Jump 12 Months -->
+      <div class="mt-5 pt-4 border-t border-sand">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-taupe">12-Month Jump</p>
+          <span id="sidebar-cycle-label" class="text-[10px] text-sage-dark font-semibold">Aug–Jul</span>
+        </div>
+        <div id="sidebar-months-grid" class="grid grid-cols-4 gap-1"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer: IndexedDB Status & Backup Tools -->
+    <div class="p-4 bg-beige/70 border-t border-sand space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="flex items-center gap-1.5 text-sage-dark font-medium" title="Stored locally via IndexedDB">
+          <span class="w-2 h-2 rounded-full bg-sage"></span>
+          <span id="desktop-save-status">IndexedDB Ready</span>
+        </span>
+        <button onclick="window.print()" class="text-mocha hover:text-espresso underline font-medium">Print / PDF</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="export-btn" class="px-2.5 py-1.5 rounded-lg bg-paper border border-sand text-[11px] font-medium text-espresso hover:bg-beige transition flex items-center justify-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Backup JSON
+        </button>
+        <label class="px-2.5 py-1.5 rounded-lg bg-paper border border-sand text-[11px] font-medium text-espresso hover:bg-beige transition flex items-center justify-center gap-1 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Restore
+          <input id="import-input" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+      <div class="flex items-center justify-between pt-0.5 text-[11px] text-mocha">
+        <button id="load-demo-btn" class="hover:text-espresso transition">Load Sample Data</button>
+        <span>•</span>
+        <button id="clear-data-btn" class="hover:text-terracotta transition">Reset Blank</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <main id="main-content" class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 lg:py-8 max-w-7xl mx-auto w-full">
+
+    <!-- ==================== VIEW 0: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section space-y-6">
+      <!-- Welcome & Live Date Banner -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 sm:p-8 shadow-soft relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-sage-light/70 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="dash-today-date" class="text-xs font-code uppercase tracking-wider text-sage-dark bg-sage-light px-3 py-1 rounded-full font-semibold">Monday, December 7, 2026</span>
+              <span class="text-xs text-mocha bg-cream border border-sand px-2.5 py-1 rounded-full">100% Free · Offline-Ready</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Welcome back, <span id="dash-student-name" class="italic font-normal">Scholar</span></h2>
+            <p class="text-sm text-mocha mt-1">
+              <span id="dash-university">University Name</span> · <span id="dash-major">Department & Major</span> · <span id="dash-year" class="font-medium text-espresso">2026–2027</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigateTo('daily')" class="px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-medium hover:bg-mocha transition">Open Today's Plan</button>
+            <button onclick="navigateTo('courses')" class="px-4 py-2.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">Courses & CGPA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Metrics & Progress Bars Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+          <span class="text-[11px] uppercase tracking-wider text-taupe font-semibold">Cumulative CGPA</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="dash-gpa" class="font-editorial text-4xl font-bold text-espresso">0.00</span>
+            <span id="dash-credits" class="text-xs font-medium text-sage-dark bg-sage-light px-2.5 py-0.5 rounded-full">0 Credits</span>
+          </div>
+          <p class="text-xs text-mocha mt-2">Term GPA: <strong id="dash-term-gpa" class="text-espresso">0.00</strong></p>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+          <span class="text-[11px] uppercase tracking-wider text-taupe font-semibold">Tasks & Assignments</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="dash-tasks-pending" class="font-editorial text-4xl font-bold text-espresso">0</span>
+            <span id="dash-tasks-done" class="text-xs font-medium text-mocha bg-beige px-2.5 py-0.5 rounded-full">0 Completed</span>
+          </div>
+          <p class="text-xs text-mocha mt-2">Active academic deliverables</p>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+          <span class="text-[11px] uppercase tracking-wider text-taupe font-semibold">Weekly Progress</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="dash-weekly-pct" class="font-editorial text-4xl font-bold text-espresso">0%</span>
+            <span id="dash-weekly-ratio" class="text-xs font-medium text-sage-dark bg-sage-light px-2.5 py-0.5 rounded-full">0 / 0</span>
+          </div>
+          <div class="w-full bg-beige h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="dash-weekly-bar" class="bg-sage h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+          <span class="text-[11px] uppercase tracking-wider text-taupe font-semibold">Academic Year Progress</span>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="dash-goals-pct" class="font-editorial text-4xl font-bold text-espresso">0%</span>
+            <span id="dash-goals-ratio" class="text-xs font-medium text-sage-dark bg-sage-light px-2.5 py-0.5 rounded-full">0 / 0 Goals</span>
+          </div>
+          <div class="w-full bg-beige h-1.5 rounded-full mt-3 overflow-hidden">
+            <div id="dash-goals-bar" class="bg-espresso h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Priorities, Today's Schedule & Quick Wellness -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Today's Priorities -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-2xl font-semibold text-espresso">Today's Priorities</h3>
+                <p class="text-xs text-mocha">Synced with your Daily Planner</p>
+              </div>
+              <button onclick="addDashboardTodayTask()" class="px-2.5 py-1 rounded-lg bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add</button>
+            </div>
+            <div id="dash-today-todos" class="space-y-2"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-sand flex items-center justify-between text-xs text-mocha">
+            <span>Water today: <strong id="dash-water-count" class="text-espresso">0/8</strong> glasses</span>
+            <button onclick="incrementTodayWater()" class="text-sage-dark font-semibold hover:underline">+1 Glass</button>
+          </div>
+        </div>
+
+        <!-- Today's Class & Study Schedule -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Today's Schedule</h3>
+              <p id="dash-schedule-day-label" class="text-xs text-mocha">From your weekly timetable</p>
+            </div>
+            <button onclick="navigateTo('weekly')" class="text-xs font-semibold text-sage-dark hover:underline">Full Week →</button>
+          </div>
+          <div id="dash-today-schedule" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Upcoming Exams & Quick Focus Timer -->
+        <div class="space-y-6">
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl font-semibold text-espresso">Quick Focus Timer</h3>
+              <span id="dash-study-hours-today" class="text-xs font-code text-sage-dark bg-sage-light px-2 py-0.5 rounded-full">0.0h today</span>
+            </div>
+            <div class="flex items-center justify-between bg-cream border border-sand rounded-xl p-3 mt-2">
+              <span id="dash-timer-display" class="font-code text-2xl font-semibold text-espresso">25:00</span>
+              <div class="flex gap-1.5">
+                <button onclick="togglePomodoro()" id="dash-timer-btn" class="px-3 py-1.5 rounded-lg bg-espresso text-cream text-xs font-semibold hover:bg-mocha transition">Start</button>
+                <button onclick="resetPomodoro()" class="px-2.5 py-1.5 rounded-lg bg-beige text-mocha text-xs font-medium hover:text-espresso transition">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xl font-semibold text-espresso">Upcoming Exams</h3>
+              <button onclick="navigateTo('courses')" class="text-xs text-sage-dark font-semibold hover:underline">Prep →</button>
+            </div>
+            <div id="dash-exams-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Assignments & Academic Scratchpad -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Upcoming Assignments</h3>
+              <p class="text-xs text-mocha">Sorted chronologically by due date</p>
+            </div>
+            <button onclick="navigateTo('courses')" class="text-xs font-semibold text-sage-dark hover:underline">Manage All →</button>
+          </div>
+          <div id="dash-deadlines-list" class="divide-y divide-sand/70"></div>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card flex flex-col justify-between">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso mb-1">Quick Scratchpad</h3>
+            <p class="text-xs text-mocha mb-3">Instant notes & reminders saved offline</p>
+            <textarea id="dash-scratchpad" rows="6" class="soft-field w-full p-3.5 text-sm text-espresso leading-relaxed resize-none" placeholder="Write quick reminders, office hours notes, or book call numbers..."></textarea>
+          </div>
+          <div class="mt-3 pt-3 border-t border-sand flex items-center justify-between text-xs text-mocha">
+            <span>Auto-saved to IndexedDB</span>
+            <button onclick="navigateTo('profile')" class="text-espresso font-medium hover:underline">Profile →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: DAILY PLANNER ==================== -->
+    <section id="view-daily" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Daily Focus Studio</span>
+          <h2 id="daily-heading" class="text-3xl sm:text-4xl font-semibold text-espresso">Monday, December 7, 2026</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-paper border border-sand p-1.5 rounded-xl">
+          <button onclick="shiftDailyDate(-1)" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-beige text-xs font-semibold text-espresso transition">← Prev</button>
+          <input id="daily-date-picker" type="date" class="bg-transparent text-xs font-code font-semibold text-espresso px-2 focus:outline-none" />
+          <button onclick="jumpToToday()" class="px-2.5 py-1.5 rounded-lg bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">Today</button>
+          <button onclick="shiftDailyDate(1)" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-beige text-xs font-semibold text-espresso transition">Next →</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Hourly Time-Blocking Schedule -->
+        <div class="lg:col-span-2 planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Hourly Time-Blocking Schedule</h3>
+              <p class="text-xs text-mocha">Plan lectures, deep work blocks, meals, and breaks (07:00 – 22:00)</p>
+            </div>
+            <button onclick="importWeeklyIntoDaily()" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">Sync Weekday Classes</button>
+          </div>
+          <div id="daily-schedule-slots" class="space-y-1.5 max-h-[560px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Daily To-Dos, Water Tracker, Study Hours & Mood Reflection -->
+        <div class="space-y-6">
+          <!-- Daily To-Do List -->
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-2xl font-semibold text-espresso">Daily To-Do List</h3>
+              <button id="add-daily-todo-btn" class="px-3 py-1 rounded-lg bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Task</button>
+            </div>
+            <div id="daily-todos-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+
+          <!-- Water Intake & Study Hours -->
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-mocha">Water Intake (8 Glasses)</span>
+                <span id="daily-water-label" class="text-xs font-semibold text-sage-dark">0 / 8</span>
+              </div>
+              <div id="daily-water-glasses" class="grid grid-cols-8 gap-1.5"></div>
+            </div>
+
+            <div class="pt-3 border-t border-sand flex items-center justify-between gap-3">
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-mocha">Logged Study Hours</span>
+                <span class="text-[11px] text-taupe">Includes timer & manual entry</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="daily-study-hours-input" type="number" step="0.25" min="0" max="24" class="soft-field w-20 px-2.5 py-1.5 text-sm font-code font-semibold text-right text-espresso" />
+                <span class="text-xs text-mocha">hrs</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mood, Energy & Daily Reflection -->
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-3">
+            <h3 class="text-2xl font-semibold text-espresso">Mood & Daily Reflection</h3>
+            <div>
+              <span class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">How are you feeling today?</span>
+              <div id="daily-mood-buttons" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1">Gratitude / Highlight</label>
+              <textarea id="daily-gratitude" rows="2" class="soft-field w-full p-2.5 text-xs leading-relaxed" placeholder="One good thing from today..."></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1">Evening Review</label>
+              <textarea id="daily-reflection" rows="2" class="soft-field w-full p-2.5 text-xs leading-relaxed" placeholder="What went well? What will I adjust tomorrow?"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: WEEKLY & TIMETABLE ==================== -->
+    <section id="view-weekly" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Weekly Planner & Class Timetable</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Weekly Class & Deep-Work Schedule</h2>
+        </div>
+        <button id="add-schedule-block-btn" class="px-4 py-2 rounded-xl bg-espresso text-cream text-xs font-medium hover:bg-mocha transition">+ Add Class / Study Block</button>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        <div class="xl:col-span-3 planner-card bg-paper border border-sand rounded-2xl p-5 shadow-card overflow-x-auto">
+          <div id="weekly-grid-container" class="grid grid-cols-7 gap-3 min-w-[840px]"></div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+            <h3 class="text-2xl font-semibold text-espresso">Weekly Goals & Focus</h3>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Primary Weekly Objective</label>
+              <input id="weekly-main-focus" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., Finish Literature Review Draft" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-[11px] uppercase tracking-wider text-mocha font-semibold">Weekly Action Checklist</label>
+                <button id="add-weekly-todo-btn" class="text-xs text-sage-dark font-semibold hover:underline">+ Add</button>
+              </div>
+              <div id="weekly-todos-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="planner-card bg-sage-light/50 border border-sage/20 rounded-2xl p-5 space-y-2">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-sage-dark font-bold">Block Categories</span>
+            <div class="flex flex-wrap gap-2 text-xs pt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-sage-light text-sage-dark font-medium border border-sage/30">Lecture / Class</span>
+              <span class="px-2.5 py-1 rounded-lg bg-beige text-espresso font-medium border border-sand">Deep Study</span>
+              <span class="px-2.5 py-1 rounded-lg bg-paper text-terracotta font-medium border border-terracotta/30">Lab / Seminar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MONTHLY PLANNER (12 MONTHS) ==================== -->
+    <section id="view-monthly" class="view-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">12-Month Studio</span>
+          <h2 id="monthly-heading" class="text-3xl sm:text-4xl font-semibold text-espresso">August 2026</h2>
+        </div>
+        <div id="monthly-tabs-bar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Monthly Calendar & Date Notes</h3>
+              <p class="text-xs text-mocha">Click any day cell to log an exam, deadline, or campus milestone</p>
+            </div>
+            <span id="monthly-event-count" class="text-xs bg-sage-light text-sage-dark font-semibold px-3 py-1 rounded-full">0 Events</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-taupe mb-2">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div id="monthly-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-3">
+            <h3 class="text-2xl font-semibold text-espresso">Top 3 Monthly Priorities</h3>
+            <div id="monthly-priorities-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-2xl font-semibold text-espresso">Monthly Deliverables</h3>
+              <button id="add-month-task-btn" class="px-2.5 py-1 rounded-lg bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add</button>
+            </div>
+            <div id="monthly-tasks-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Habit Tracker -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Monthly Habit & Study Routine Tracker</h3>
+            <p class="text-xs text-mocha">Check off daily consistency across all days of the month</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="monthly-habit-rate" class="text-xs font-semibold bg-sage-light text-sage-dark px-3 py-1 rounded-full">0% Consistency</span>
+            <button id="add-month-habit-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Habit</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto pb-2">
+          <div id="monthly-habits-table" class="min-w-[780px]"></div>
+        </div>
+      </div>
+
+      <!-- Personal Budget Tracker & Monthly Reflection -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Personal Student Budget Tracker</h3>
+              <p class="text-xs text-mocha">Track allowance/income, textbooks, food, transit & remaining balance</p>
+            </div>
+            <button id="add-expense-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Transaction</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 mb-4">
+            <div class="p-3 rounded-xl bg-cream border border-sand">
+              <label class="block text-[10px] uppercase tracking-wider text-mocha font-semibold">Budget / Income ($)</label>
+              <input id="month-budget-limit" type="number" class="editorial-input w-full text-base font-semibold text-espresso mt-1" />
+            </div>
+            <div class="p-3 rounded-xl bg-cream border border-sand">
+              <span class="block text-[10px] uppercase tracking-wider text-mocha font-semibold">Total Spent</span>
+              <div id="month-budget-spent" class="text-base font-semibold text-terracotta mt-1">$0</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sage-light/60 border border-sage/20">
+              <span class="block text-[10px] uppercase tracking-wider text-sage-dark font-semibold">Remaining</span>
+              <div id="month-budget-summary" class="text-base font-semibold text-espresso mt-1">$0</div>
+            </div>
+          </div>
+          <div id="monthly-expenses-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+          <h3 class="text-2xl font-semibold text-espresso">End-of-Month Reflection</h3>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">Academic Wins & Highlights this Month:</label>
+            <textarea id="month-ref-wins" rows="3" class="soft-field w-full p-3 text-sm" placeholder="Exams passed, concepts mastered, personal milestones..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">Adjustments for Next Month:</label>
+            <textarea id="month-ref-improve" rows="3" class="soft-field w-full p-3 text-sm" placeholder="Study schedule improvements, habits to refine..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ANNUAL OVERVIEW ==================== -->
+    <section id="view-annual" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">12-Month Academic Year</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Annual Overview, Goals & Vision</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-paper border border-sand p-1 rounded-xl">
+          <button id="cycle-academic-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Academic (Aug–Jul)</button>
+          <button id="cycle-calendar-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Calendar (Jan–Dec)</button>
+        </div>
+      </div>
+
+      <!-- 12-Month Full Year Overview Grid -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Yearly Calendar At-a-Glance</h3>
+            <p class="text-xs text-mocha">Click any month card to open its dedicated monthly planning workspace</p>
+          </div>
+          <span class="text-xs text-sage-dark bg-sage-light px-3 py-1 rounded-full font-medium">12 Months Interactive</span>
+        </div>
+        <div id="annual-12-months-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Annual Academic Goals</h3>
+              <p class="text-xs text-mocha">Track long-term academic & personal objectives</p>
+            </div>
+            <button id="add-annual-goal-btn" class="px-3 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add Goal</button>
+          </div>
+          <div id="annual-goals-list" class="space-y-3"></div>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Important Dates & Holidays</h3>
+              <p class="text-xs text-mocha">Registration deadlines, breaks, midterms & finals</p>
+            </div>
+            <button id="add-holiday-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Date</button>
+          </div>
+          <div id="annual-dates-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Academic Milestones</h3>
+            <p class="text-xs text-mocha">Key checkpoints from orientation to final examinations</p>
+          </div>
+          <button id="add-milestone-btn" class="px-3 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add Milestone</button>
+        </div>
+        <div id="annual-milestones-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Yearly Vision Board</h3>
+            <p class="text-xs text-mocha">Curate affirmations, study aesthetics, and career aspirations</p>
+          </div>
+          <span class="text-xs text-mocha">Click any card text to edit</span>
+        </div>
+        <div id="vision-board-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Personal & Academic Achievements</h3>
+              <p class="text-xs text-mocha">Celebrate scholarships, dean's list & personal wins</p>
+            </div>
+            <button id="add-achievement-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Win</button>
+          </div>
+          <div id="annual-achievements-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+          <h3 class="text-2xl font-semibold text-espresso">End-of-Year Reflection</h3>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">1. My proudest academic accomplishment this year:</label>
+            <textarea data-annual-ref="proudest" rows="2" class="soft-field w-full p-3 text-sm" placeholder="Reflect on your biggest breakthrough..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">2. Biggest challenge overcome & lesson learned:</label>
+            <textarea data-annual-ref="lesson" rows="2" class="soft-field w-full p-3 text-sm" placeholder="What did this academic year teach you?"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-mocha mb-1">3. Habits & systems I am carrying into next year:</label>
+            <textarea data-annual-ref="carryForward" rows="2" class="soft-field w-full p-3 text-sm" placeholder="Study routines, mindset shifts..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: COURSES, ATTENDANCE, EXAMS & CGPA ==================== -->
+    <section id="view-courses" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Academic Management</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Courses, Attendance, Exams & CGPA</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="bg-cream border border-sand px-3.5 py-2 rounded-xl text-right">
+            <span class="block text-[10px] uppercase tracking-wider text-mocha font-semibold">Semester GPA</span>
+            <span id="courses-header-gpa" class="font-editorial text-2xl font-bold text-espresso">0.00</span>
+          </div>
+          <div class="bg-sage-light border border-sage/30 px-3.5 py-2 rounded-xl text-right">
+            <span class="block text-[10px] uppercase tracking-wider text-sage-dark font-semibold">Cumulative CGPA</span>
+            <span id="courses-header-cgpa" class="font-editorial text-2xl font-bold text-espresso">0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Directory, Attendance Tracker & Grade Calculator -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Course Directory, Attendance & Grade Calculator</h3>
+            <p class="text-xs text-mocha">Track enrolled classes, attendance % (alerts below 75%), credits, and live GPA</p>
+          </div>
+          <button id="add-course-btn" class="px-4 py-2 rounded-xl bg-espresso text-cream text-xs font-medium hover:bg-mocha transition">+ Add Course</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[880px]">
+            <thead>
+              <tr class="border-b border-sand text-[11px] uppercase tracking-wider text-taupe">
+                <th class="py-3 px-2">Code</th>
+                <th class="py-3 px-2">Course Title</th>
+                <th class="py-3 px-2">Professor & Room</th>
+                <th class="py-3 px-2">Attendance (Attended / Total)</th>
+                <th class="py-3 px-2 w-20 text-center">Credits</th>
+                <th class="py-3 px-2 w-28">Grade</th>
+                <th class="py-3 px-2 w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="courses-table-body" class="divide-y divide-sand/60 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Cumulative CGPA Prior Semesters Bar -->
+        <div class="p-4 rounded-xl bg-cream border border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso">Cumulative CGPA Calculator</span>
+            <p class="text-xs text-mocha">Combine your prior completed credits & CGPA with this semester's courses</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] uppercase text-taupe font-semibold">Prior Credits</label>
+              <input id="cgpa-prior-credits" type="number" min="0" step="0.5" class="soft-field bg-paper w-24 px-2.5 py-1.5 text-xs font-code font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-taupe font-semibold">Prior CGPA</label>
+              <input id="cgpa-prior-gpa" type="number" min="0" max="4" step="0.01" class="soft-field bg-paper w-24 px-2.5 py-1.5 text-xs font-code font-semibold" />
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold">
+              Updated CGPA: <strong id="cgpa-inline-result" class="text-espresso text-sm">0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignment Management -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Assignment & Deliverable Manager</h3>
+            <p class="text-xs text-mocha">Track essays, problem sets, lab reports, and deadlines</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="assignment-filter" class="soft-field px-3 py-1.5 text-xs font-medium text-espresso">
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending / In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <button id="add-assignment-btn" class="px-4 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add Assignment</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[740px]">
+            <thead>
+              <tr class="border-b border-sand text-[11px] uppercase tracking-wider text-taupe">
+                <th class="py-3 px-2 w-10">Done</th>
+                <th class="py-3 px-2">Assignment Title</th>
+                <th class="py-3 px-2 w-32">Course</th>
+                <th class="py-3 px-2 w-36">Due Date</th>
+                <th class="py-3 px-2 w-28">Priority</th>
+                <th class="py-3 px-2 w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="assignments-table-body" class="divide-y divide-sand/60 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Examination Timetable & Exam Preparation Tracker -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Examination Timetable & Preparation Tracker</h3>
+            <p class="text-xs text-mocha">Manage exam dates, rooms, syllabus checklists, and revision readiness</p>
+          </div>
+          <button id="add-exam-btn" class="px-4 py-2 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Exam</button>
+        </div>
+        <div id="exams-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: LECTURE NOTES, READING & PROJECTS ==================== -->
+    <section id="view-notes" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Knowledge & Research</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Lecture Notes, Reading & Project Hub</h2>
+        </div>
+      </div>
+
+      <!-- Lecture Notes Studio -->
+      <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-semibold text-espresso">Course Lecture Notes</h3>
+            <p class="text-xs text-mocha">Create searchable, course-tagged lecture summaries and key takeaways</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="lecture-search-input" type="text" class="soft-field px-3 py-1.5 text-xs w-48" placeholder="Search notes or course..." />
+            <button id="add-lecture-note-btn" class="px-4 py-2 rounded-xl bg-espresso text-cream text-xs font-medium hover:bg-mocha transition">+ New Note</button>
+          </div>
+        </div>
+        <div id="lecture-notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Reading Tracker & Project Management -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Academic Reading Tracker -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Textbook & Paper Reading Tracker</h3>
+              <p class="text-xs text-mocha">Track chapters/pages read across required course readings</p>
+            </div>
+            <button id="add-reading-btn" class="px-3 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ Add Book/Paper</button>
+          </div>
+          <div id="reading-list-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Academic Project Management -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Research & Group Project Manager</h3>
+              <p class="text-xs text-mocha">Break major term projects into trackable milestones</p>
+            </div>
+            <button id="add-project-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Project</button>
+          </div>
+          <div id="projects-list-container" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: PRODUCTIVITY, FOCUS TIMER & MOOD JOURNAL ==================== -->
+    <section id="view-productivity" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Personal Productivity & Balance</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Study-Hour Timer, Journal & Reminders</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Interactive Pomodoro & Study-Hour Tracker -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-sage-dark font-bold">Deep Focus Timer</span>
+            <h3 class="text-2xl font-semibold text-espresso mt-0.5">Study-Hour Session Tracker</h3>
+            <p class="text-xs text-mocha">Completed sessions automatically log to today's study hours</p>
+
+            <div class="my-6 p-6 rounded-2xl bg-cream border border-sand text-center space-y-4">
+              <div class="flex justify-center gap-1.5">
+                <button onclick="setPomodoroMode(25)" class="px-3 py-1 rounded-lg bg-paper border border-sand text-xs font-semibold text-espresso hover:bg-beige">25m Focus</button>
+                <button onclick="setPomodoroMode(50)" class="px-3 py-1 rounded-lg bg-paper border border-sand text-xs font-semibold text-espresso hover:bg-beige">50m Deep</button>
+                <button onclick="setPomodoroMode(10)" class="px-3 py-1 rounded-lg bg-paper border border-sand text-xs font-semibold text-mocha hover:bg-beige">10m Break</button>
+              </div>
+              <div id="prod-timer-display" class="font-code text-5xl font-bold text-espresso tracking-tight">25:00</div>
+              <input id="prod-timer-subject" type="text" class="soft-field bg-paper w-full px-3 py-2 text-xs text-center" placeholder="What course or topic are you studying?" />
+              <div class="flex justify-center gap-2">
+                <button onclick="togglePomodoro()" id="prod-timer-btn" class="px-5 py-2.5 rounded-xl bg-espresso text-cream text-xs font-semibold hover:bg-mocha transition">Start Session</button>
+                <button onclick="logCompletedPomodoroManual()" class="px-4 py-2.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">Log Session Now</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-mocha mb-2">Recent Study Logs</h4>
+            <div id="study-logs-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Mood & Reflection Journal -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Mood & Reflection Journal</h3>
+              <p class="text-xs text-mocha">Private space for mindfulness & check-ins</p>
+            </div>
+            <button id="add-journal-entry-btn" class="px-3 py-1.5 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">+ New Entry</button>
+          </div>
+          <div id="journal-entries-list" class="space-y-3 max-h-[470px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Notes & Reminders Board -->
+        <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-2xl font-semibold text-espresso">Notes & Reminders</h3>
+              <p class="text-xs text-mocha">Pin important campus reminders & checklists</p>
+            </div>
+            <button id="add-reminder-note-btn" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-sand transition">+ Add Note</button>
+          </div>
+          <div id="reminders-board-list" class="space-y-3 max-h-[470px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: STUDENT PROFILE & PRIVACY ==================== -->
+    <section id="view-profile" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-sand">
+        <div>
+          <span class="text-xs uppercase tracking-[0.2em] text-sage-dark font-semibold">Student Identity & Data Control</span>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-espresso">Student Profile, Privacy & Offline Backup</h2>
+        </div>
+        <button onclick="openPwaModal()" class="px-4 py-2 rounded-xl bg-sage-light text-sage-dark text-xs font-semibold hover:bg-sage hover:text-paper transition">Install & Hosting Guide</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-5">
+          <h3 class="text-2xl font-semibold text-espresso border-b border-sand pb-3">Student & University Information</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Full Student Name</label>
+              <input data-profile="name" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., Clara Vance" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Academic Year</label>
+              <input data-profile="academicYear" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., 2026 – 2027" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">University / College</label>
+              <input data-profile="university" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., Westbridge University" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Department & Major</label>
+              <input data-profile="major" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., B.Sc. Cognitive Science" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Student ID <span class="text-taupe font-normal">(Optional)</span></label>
+              <input data-profile="studentId" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., STU-2026-4918" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Academic Advisor</label>
+              <input data-profile="advisor" type="text" class="soft-field w-full px-3.5 py-2.5 text-sm" placeholder="e.g., Dr. Eleanor Sterling" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-sand">
+            <h4 class="font-editorial text-xl font-semibold text-espresso mb-3">Semester Breakdown</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="p-4 rounded-xl bg-cream border border-sand space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Semester / Term 1</span>
+                <div>
+                  <label class="block text-[11px] text-mocha mb-1">Term Name & Dates</label>
+                  <input data-profile="sem1Dates" type="text" class="soft-field bg-paper w-full px-3 py-2 text-sm" placeholder="Fall 2026 · Aug 31 – Dec 18" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-mocha mb-1">Target Credits & Focus</label>
+                  <input data-profile="sem1Focus" type="text" class="soft-field bg-paper w-full px-3 py-2 text-sm" placeholder="16 Credits · Core Foundations" />
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-cream border border-sand space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-sage-dark">Semester / Term 2</span>
+                <div>
+                  <label class="block text-[11px] text-mocha mb-1">Term Name & Dates</label>
+                  <input data-profile="sem2Dates" type="text" class="soft-field bg-paper w-full px-3 py-2 text-sm" placeholder="Spring 2027 · Jan 19 – May 14" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-mocha mb-1">Target Credits & Focus</label>
+                  <input data-profile="sem2Focus" type="text" class="soft-field bg-paper w-full px-3 py-2 text-sm" placeholder="15 Credits · Research & Electives" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-4">
+            <h3 class="text-2xl font-semibold text-espresso border-b border-sand pb-3">Personal Intentions</h3>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">My North Star Goals</label>
+              <textarea data-profile="personalGoals" rows="4" class="soft-field w-full p-3.5 text-sm leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-mocha font-semibold mb-1.5">Theme of the Year</label>
+              <input data-profile="yearTheme" type="text" class="soft-field w-full px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="planner-card bg-paper border border-sand rounded-2xl p-6 shadow-card space-y-3">
+            <div class="flex items-center justify-between border-b border-sand pb-2">
+              <h3 class="text-2xl font-semibold text-espresso">Emergency Contact</h3>
+              <span class="text-[10px] text-taupe uppercase">Optional</span>
+            </div>
+            <input data-profile="emergencyName" type="text" class="soft-field w-full px-3.5 py-2 text-sm" placeholder="Contact Name & Relationship" />
+            <input data-profile="emergencyPhone" type="text" class="soft-field w-full px-3.5 py-2 text-sm" placeholder="Phone Number" />
+            <input data-profile="emergencyNotes" type="text" class="soft-field w-full px-3.5 py-2 text-sm" placeholder="Campus Health / Medical Notes" />
+          </div>
+
+          <!-- Student Privacy & Local Storage Explanation -->
+          <div class="planner-card bg-sage-light/60 border border-sage/30 rounded-2xl p-5 space-y-2.5 text-xs text-espresso">
+            <div class="flex items-center gap-2 font-bold uppercase tracking-wider text-sage-dark text-[11px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>100% Private · Local-First Storage</span>
+            </div>
+            <p class="text-mocha leading-relaxed">
+              Your academic data never leaves your device. Everything is saved automatically inside your browser's local <strong>IndexedDB</strong> database (<code class="font-code text-[11px]">EverydayStudentPlannerDB</code>). There are no cloud servers, no accounts, no analytics trackers, and zero subscription fees. Use <strong>Backup JSON</strong> regularly to save a copy to your device or personal drive.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Quick Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-paper/95 backdrop-blur-md border-t border-sand px-2 py-1.5 grid grid-cols-5 gap-1 no-print">
+    <button onclick="navigateTo('dashboard')" class="flex flex-col items-center py-1 text-[10px] font-medium text-mocha hover:text-espresso">
+      <span>Home</span>
+    </button>
+    <button onclick="navigateTo('daily')" class="flex flex-col items-center py-1 text-[10px] font-medium text-mocha hover:text-espresso">
+      <span>Daily</span>
+    </button>
+    <button onclick="navigateTo('monthly')" class="flex flex-col items-center py-1 text-[10px] font-medium text-mocha hover:text-espresso">
+      <span>Months</span>
+    </button>
+    <button onclick="navigateTo('courses')" class="flex flex-col items-center py-1 text-[10px] font-medium text-mocha hover:text-espresso">
+      <span>Courses</span>
+    </button>
+    <button onclick="navigateTo('productivity')" class="flex flex-col items-center py-1 text-[10px] font-medium text-mocha hover:text-espresso">
+      <span>Focus</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. PWA MANIFEST, SVG APP ICONS & SERVICE WORKER BOOTSTRAP
+    // =========================================================================
+    const APP_ICON_SVG_512 = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#5E715D"/>
+  <rect x="44" y="44" width="424" height="424" rx="84" fill="#F9F6F0"/>
+  <rect x="116" y="108" width="280" height="296" rx="28" fill="#EFECE6" stroke="#2C241E" stroke-width="12"/>
+  <path d="M168 88v44M344 88v44" stroke="#5E715D" stroke-width="16" stroke-linecap="round"/>
+  <line x1="156" y1="184" x2="356" y2="184" stroke="#5E715D" stroke-width="12" stroke-linecap="round"/>
+  <line x1="156" y1="236" x2="316" y2="236" stroke="#2C241E" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+  <line x1="156" y1="284" x2="296" y2="284" stroke="#2C241E" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="332" cy="332" r="44" fill="#5E715D"/>
+  <path d="M314 332l13 13 24-26" fill="none" stroke="#F9F6F0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+    const APP_ICON_SVG_192 = APP_ICON_SVG_512.replace('width="512" height="512"', 'width="192" height="192"');
+
+    const SERVICE_WORKER_SOURCE = `const CACHE_NAME = 'everyday-student-planner-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.svg',
+  './icon-512.svg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      const fetchPromise = fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
+      return cachedResponse || fetchPromise;
+    })
+  );
+});`;
+
+    function getManifestObject(icon192Href, icon512Href) {
+      return {
+        name: 'The Everyday Student Planner',
+        short_name: 'Student Planner',
+        description: 'A 100% free, offline-first academic year planner, GPA calculator, timetable, and productivity PWA for students worldwide.',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: '#F9F6F0',
+        theme_color: '#5E715D',
+        orientation: 'any',
+        categories: ['education', 'productivity'],
+        icons: [
+          { src: icon192Href, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: icon512Href, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+    }
+
+    let deferredInstallPrompt = null;
+
+    function initPwaEnvironment() {
+      const icon512DataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG_512);
+      const icon192DataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_ICON_SVG_192);
+
+      document.getElementById('pwa-apple-icon').setAttribute('href', icon512DataUrl);
+      document.getElementById('pwa-favicon').setAttribute('href', icon192DataUrl);
+
+      try {
+        const manifestObj = getManifestObject(icon192DataUrl, icon512DataUrl);
+        const manifestBlob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest-link').setAttribute('href', manifestUrl);
+      } catch (e) {
+        console.warn('Dynamic manifest link fallback:', e);
+      }
+
+      // Register Service Worker when served over standard HTTP/HTTPS origin
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {
+          // Gracefully handled when previewed inside single-file sandboxed environments
+        });
+      }
+
+      // Listen for native PWA install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const hint = document.getElementById('pwa-install-hint');
+        if (hint) hint.textContent = 'Your browser supports 1-click installation! Click "Install App Now" to add this planner to your device.';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showToast('The Everyday Student Planner installed!');
+      });
+
+      // Online / Offline live status listeners
+      const updateOnlineStatus = () => {
+        const online = navigator.onLine;
+        const deskBadge = document.getElementById('desktop-net-badge');
+        const deskDot = document.getElementById('desktop-net-dot');
+        const deskText = document.getElementById('desktop-net-text');
+        const mobBadge = document.getElementById('mobile-net-badge');
+
+        if (online) {
+          deskText.textContent = 'Online';
+          deskDot.className = 'w-1.5 h-1.5 rounded-full bg-sage';
+          deskBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium text-sage-dark bg-cream border border-sand px-2.5 py-0.5 rounded-full';
+          mobBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sage"></span><span>Online</span>';
+          mobBadge.className = 'inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-medium bg-sage-light text-sage-dark';
+        } else {
+          deskText.textContent = 'Offline Mode';
+          deskDot.className = 'w-1.5 h-1.5 rounded-full bg-ochre';
+          deskBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-espresso bg-beige border border-ochre/40 px-2.5 py-0.5 rounded-full';
+          mobBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-ochre"></span><span>Offline</span>';
+          mobBadge.className = 'inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full font-semibold bg-beige text-espresso';
+        }
+      };
+
+      window.addEventListener('online', () => { updateOnlineStatus(); showToast('Back online'); });
+      window.addEventListener('offline', () => { updateOnlineStatus(); showToast('Offline mode active — all data saved locally'); });
+      updateOnlineStatus();
+    }
+
+    function openPwaModal() {
+      const m = document.getElementById('pwa-info-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePwaModal() {
+      const m = document.getElementById('pwa-info-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function triggerNativeInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('Installing app to your device...');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Use your browser menu → "Install App" or "Add to Home Screen"');
+      }
+    }
+
+    // Download separated source files for free public deployment
+    function downloadTextAsset(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadSingleFile(filename) {
+      if (filename === 'service-worker.js') {
+        downloadTextAsset('service-worker.js', SERVICE_WORKER_SOURCE, 'application/javascript');
+      } else if (filename === 'manifest.json') {
+        const manifest = getManifestObject('./icon-192.svg', './icon-512.svg');
+        downloadTextAsset('manifest.json', JSON.stringify(manifest, null, 2), 'application/json');
+      } else if (filename === 'icon-512.svg') {
+        downloadTextAsset('icon-512.svg', APP_ICON_SVG_512, 'image/svg+xml');
+      } else if (filename === 'icon-192.svg') {
+        downloadTextAsset('icon-192.svg', APP_ICON_SVG_192, 'image/svg+xml');
+      }
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function downloadBundleFiles() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const manifest = JSON.stringify(getManifestObject('./icon-192.svg', './icon-512.svg'), null, 2);
+      const readme = `# The Everyday Student Planner — Free Offline PWA
+
+## Overview
+A 100% free, privacy-first, offline-capable Progressive Web Application built for university and college students worldwide.
+
+## Included Files
+- \`index.html\` — Complete application UI, styles, and offline IndexedDB engine
+- \`manifest.json\` — Web App Manifest for Android, iOS, Windows & macOS installation
+- \`service-worker.js\` — Offline cache-first service worker
+- \`icon-192.svg\` & \`icon-512.svg\` — Sage green & cream vector app icons
+
+## Free Public Hosting Instructions
+1. Create a free account at GitHub (github.com), Cloudflare Pages (pages.cloudflare.com), or Netlify (netlify.com).
+2. Upload all files from this folder into your repository or drag-and-drop deploy folder.
+3. Your HTTPS URL is immediately installable on phones, tablets, and desktops with zero cost!
+`;
+
+      const files = [
+        { name: 'index.html', content: fullHtml, mime: 'text/html' },
+        { name: 'manifest.json', content: manifest, mime: 'application/json' },
+        { name: 'service-worker.js', content: SERVICE_WORKER_SOURCE, mime: 'application/javascript' },
+        { name: 'icon-192.svg', content: APP_ICON_SVG_192, mime: 'image/svg+xml' },
+        { name: 'icon-512.svg', content: APP_ICON_SVG_512, mime: 'image/svg+xml' },
+        { name: 'README.md', content: readme, mime: 'text/markdown' }
+      ];
+
+      files.forEach((f, i) => {
+        setTimeout(() => downloadTextAsset(f.name, f.content, f.mime), i * 220);
+      });
+      showToast('Downloading complete PWA source files...');
+    }
+
+    // =========================================================================
+    // 2. INDEXEDDB STORAGE ENGINE (WITH LOCALSTORAGE FALLBACK)
+    // =========================================================================
+    const DB_NAME = 'EverydayStudentPlannerDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'plannerState';
+    const FALLBACK_LS_KEY = 'everyday_student_planner_pwa_v1';
+
+    let dbInstance = null;
+
+    function openPlannerDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = (event) => {
+            dbInstance = event.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function readFromIndexedDB() {
+      const db = dbInstance || (await openPlannerDB());
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get('mainState');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+      try {
+        const raw = localStorage.getItem(FALLBACK_LS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function writeToIndexedDB(data) {
+      // Mirror to localStorage as instant secondary safety net
+      try {
+        localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(data));
+      } catch (e) {}
+
+      const db = dbInstance || (await openPlannerDB());
+      if (db) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.put(data, 'mainState');
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 3. DATA MODEL & INITIAL SAMPLE ACADEMIC YEAR STATE
+    // =========================================================================
+    const ACADEMIC_MONTHS = [
+      { key: 'aug', name: 'August', yearOffset: 0, days: 31, startDay: 5 },
+      { key: 'sep', name: 'September', yearOffset: 0, days: 30, startDay: 1 },
+      { key: 'oct', name: 'October', yearOffset: 0, days: 31, startDay: 3 },
+      { key: 'nov', name: 'November', yearOffset: 0, days: 30, startDay: 6 },
+      { key: 'dec', name: 'December', yearOffset: 0, days: 31, startDay: 1 },
+      { key: 'jan', name: 'January', yearOffset: 1, days: 31, startDay: 4 },
+      { key: 'feb', name: 'February', yearOffset: 1, days: 28, startDay: 0 },
+      { key: 'mar', name: 'March', yearOffset: 1, days: 31, startDay: 0 },
+      { key: 'apr', name: 'April', yearOffset: 1, days: 30, startDay: 3 },
+      { key: 'may', name: 'May', yearOffset: 1, days: 31, startDay: 5 },
+      { key: 'jun', name: 'June', yearOffset: 1, days: 30, startDay: 1 },
+      { key: 'jul', name: 'July', yearOffset: 1, days: 31, startDay: 3 }
+    ];
+
+    const CALENDAR_MONTH_ORDER = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const ACADEMIC_MONTH_ORDER = ['aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul'];
+
+    const GRADE_POINTS = {
+      'A+': 4.0, 'A': 4.0, 'A-': 3.7,
+      'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+      'C+': 2.3, 'C': 2.0, 'C-': 1.7,
+      'D+': 1.3, 'D': 1.0, 'F': 0.0,
+      'IP': null
+    };
+
+    function getTodayISODate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function createEmptyMonthData() {
+      return {
+        priorities: [
+          { text: '', done: false },
+          { text: '', done: false },
+          { text: '', done: false }
+        ],
+        dayNotes: {},
+        tasks: [],
+        habits: [
+          { name: '2h Deep Focus Study', checks: {} },
+          { name: 'Review Lecture Notes', checks: {} },
+          { name: '8h Sleep & Hydration', checks: {} }
+        ],
+        budgetLimit: 650,
+        expenses: [],
+        refWins: '',
+        refImprove: ''
+      };
+    }
+
+    function createEmptyDailyEntry() {
+      return {
+        slots: {
+          '08:00': '', '09:00': '', '10:00': '', '11:00': '',
+          '12:00': '', '13:00': '', '14:00': '', '15:00': '',
+          '16:00': '', '17:00': '', '18:00': '', '19:00': '',
+          '20:00': '', '21:00': ''
+        },
+        todos: [],
+        water: 0,
+        studyHours: 0,
+        mood: 'Calm',
+        gratitude: '',
+        reflection: ''
+      };
+    }
+
+    function createDemoState() {
+      const todayStr = getTodayISODate();
+      const months = {};
+      ACADEMIC_MONTHS.forEach(m => { months[m.key] = createEmptyMonthData(); });
+
+      months.aug.priorities = [
+        { text: 'Finalize Fall course registration & sync all syllabi', done: true },
+        { text: 'Organize digital & physical desk workspace', done: true },
+        { text: 'Meet academic advisor for research track approval', done: false }
+      ];
+      months.aug.dayNotes = { 24: 'Campus Orientation', 31: 'First Day of Classes' };
+      months.aug.tasks = [
+        { id: 'mt1', text: 'Order textbooks & lab manual', course: 'General', due: 'Aug 26', done: true },
+        { id: 'mt2', text: 'Enter all exam dates into planner', course: 'All', due: 'Aug 31', done: false }
+      ];
+      months.aug.habits[0].checks = { 1: true, 2: true, 4: true, 5: true, 8: true, 10: true, 12: true };
+      months.aug.expenses = [
+        { id: 'ex1', title: 'Course Textbooks & Reader', category: 'Academics', amount: 145 },
+        { id: 'ex2', title: 'Stationery & Desk Lamp', category: 'Supplies', amount: 34 }
+      ];
+
+      months.dec.priorities = [
+        { text: 'Complete final exam revision schedule across all 4 courses', done: false },
+        { text: 'Submit Cognitive Neuroscience term paper', done: true },
+        { text: 'Maintain 8 hours of sleep during finals week', done: false }
+      ];
+      months.dec.dayNotes = { 7: 'Term Paper Draft Review', 14: 'Finals Week Begins', 18: 'End of Fall Term' };
+
+      const todayDaily = createEmptyDailyEntry();
+      todayDaily.slots['09:00'] = 'PSYC 201 Lecture — Hall 304';
+      todayDaily.slots['11:00'] = 'STAT 210 Problem Set Revision';
+      todayDaily.slots['14:00'] = 'Deep Work: Literature Review & Flashcards';
+      todayDaily.slots['17:00'] = 'Evening Walk & Dinner';
+      todayDaily.todos = [
+        { id: 'dt1', text: 'Review Chapter 6 & 7 lecture slides', done: true },
+        { id: 'dt2', text: 'Complete R Studio regression lab worksheet', done: false },
+        { id: 'dt3', text: 'Email Prof. Sterling regarding thesis topic', done: false }
+      ];
+      todayDaily.water = 5;
+      todayDaily.studyHours = 2.5;
+      todayDaily.mood = 'Focused';
+      todayDaily.gratitude = 'Quiet morning study session at the library with warm coffee.';
+
+      return {
+        activeView: 'dashboard',
+        activeMonthKey: 'dec',
+        activeDailyDate: todayStr,
+        yearCycle: 'academic',
+        baseYear: 2026,
+        scratchpad: '• Office hours with Dr. Sterling on Thursday at 2:00 PM.\n• Reserve 4th floor quiet study carrel for finals prep.\n• Double-check bibliography formatting before Friday submission.',
+        profile: {
+          name: 'Clara Vance',
+          academicYear: '2026 – 2027',
+          university: 'Westbridge University',
+          major: 'B.Sc. Cognitive Science & Data Analytics',
+          studentId: 'STU-2026-4918',
+          advisor: 'Dr. Eleanor Sterling',
+          sem1Dates: 'Fall 2026 · Aug 31 – Dec 18',
+          sem1Focus: '16 Credits · Core Foundations & Lab',
+          sem2Dates: 'Spring 2027 · Jan 19 – May 14',
+          sem2Focus: '15 Credits · Statistical Modeling & Seminar',
+          personalGoals: 'Build a sustainable, calm study rhythm using active recall, maintain a 3.85+ CGPA, and protect evening rest.',
+          yearTheme: 'Intentional Consistency',
+          emergencyName: 'Thomas Vance (Father)',
+          emergencyPhone: '+1 (555) 892-3410',
+          emergencyNotes: 'Campus Health Center · Ext. 4400'
+        },
+        cgpaHistory: {
+          priorCredits: 32,
+          priorGpa: 3.82
+        },
+        annual: {
+          goals: [
+            { id: 'ag1', title: 'Achieve Dean’s Honors List (3.85+ Cumulative CGPA)', category: 'Academic', progress: 75, done: false },
+            { id: 'ag2', title: 'Complete Undergraduate Empirical Research Paper', category: 'Research', progress: 45, done: false },
+            { id: 'ag3', title: 'Zero missed assignment deadlines across both semesters', category: 'Discipline', progress: 85, done: false },
+            { id: 'ag4', title: 'Maintain 85%+ lecture attendance across every course', category: 'Habits', progress: 92, done: true }
+          ],
+          importantDates: [
+            { id: 'id1', date: 'Aug 31, 2026', title: 'Fall Semester Classes Begin', type: 'Academic' },
+            { id: 'id2', date: 'Oct 19–23, 2026', title: 'Fall Midterm Examination Week', type: 'Exam' },
+            { id: 'id3', date: 'Dec 14–18, 2026', title: 'Fall Final Examinations', type: 'Exam' },
+            { id: 'id4', date: 'Jan 19, 2027', title: 'Spring Semester Begins', type: 'Academic' },
+            { id: 'id5', date: 'Mar 15–19, 2027', title: 'Spring Reading Break', type: 'Holiday' },
+            { id: 'id6', date: 'May 7–14, 2027', title: 'Spring Final Examinations', type: 'Exam' }
+          ],
+          milestones: [
+            { id: 'ms1', term: 'August', title: 'Course Setup & Syllabus Mapping', desc: 'All deadlines & exam dates logged', done: true },
+            { id: 'ms2', term: 'October', title: 'Midterm Checkpoint & GPA Audit', desc: 'Evaluate grades & adjust study blocks', done: true },
+            { id: 'ms3', term: 'December', title: 'Fall Finals & Semester Wrap-Up', desc: 'Complete finals & archive notes', done: false },
+            { id: 'ms4', term: 'May', title: 'Spring Capstone & Year Review', desc: 'Submit final project & annual reflection', done: false }
+          ],
+          visionBoard: [
+            { id: 'vb1', tag: 'Academic Focus', title: 'Deep Work & Clarity', quote: 'Small, focused study sessions every single day outperform last-minute cramming.' },
+            { id: 'vb2', tag: 'Environment', title: 'Calm Study Spaces', quote: 'Warm morning light, herbal tea, clean desk, and distraction-free focus blocks.' },
+            { id: 'vb3', tag: 'Career & Growth', title: 'Summer Research Internship', quote: 'Apply to three cognitive neuroscience labs by February 2027.' },
+            { id: 'vb4', tag: 'Wellbeing', title: 'Rest is Productive', quote: 'Protect 8 hours of sleep and unplugged Sunday evenings to recharge.' }
+          ],
+          achievements: [
+            { id: 'ac1', date: 'Nov 2026', title: 'Selected as Peer Study Group Leader for PSYC 201' },
+            { id: 'ac2', date: 'Sep 2026', title: 'Awarded Merit Academic Excellence Scholarship' }
+          ],
+          reflection: { proudest: '', lesson: '', carryForward: '' }
+        },
+        months,
+        dailyEntries: {
+          [todayStr]: todayDaily
+        },
+        courses: [
+          { id: 'c1', code: 'PSYC 201', title: 'Cognitive Neuroscience', prof: 'Dr. E. Sterling · Hall 304', credits: 4, grade: 'A', attended: 26, totalClasses: 28 },
+          { id: 'c2', code: 'STAT 210', title: 'Statistical Methods & R', prof: 'Prof. M. Vance · Science 112', credits: 4, grade: 'A-', attended: 24, totalClasses: 28 },
+          { id: 'c3', code: 'CS 105', title: 'Data Structures & Algorithms', prof: 'Dr. A. Patel · Tech 208', credits: 4, grade: 'A', attended: 27, totalClasses: 28 },
+          { id: 'c4', code: 'PHIL 115', title: 'Ethics of Artificial Intelligence', prof: 'Prof. H. Mercer · Hum 104', credits: 4, grade: 'B+', attended: 20, totalClasses: 28 }
+        ],
+        assignments: [
+          { id: 'a1', title: 'Empirical Paper: Memory Consolidation', course: 'PSYC 201', due: '2026-12-11', priority: 'High', done: false },
+          { id: 'a2', title: 'R Multivariate Regression Lab #4', course: 'STAT 210', due: '2026-12-10', priority: 'Medium', done: false },
+          { id: 'a3', title: 'Graph Traversal & Dijkstra Project', course: 'CS 105', due: '2026-12-13', priority: 'High', done: false },
+          { id: 'a4', title: 'Reading Response: Algorithmic Fairness', course: 'PHIL 115', due: '2026-12-04', priority: 'Low', done: true }
+        ],
+        exams: [
+          { id: 'e1', course: 'PSYC 201', title: 'Comprehensive Final Exam', date: '2026-12-15', room: 'Auditorium B', topics: 'Neural Plasticity, Visual Cortex, Working Memory, Executive Function', confidence: 4 },
+          { id: 'e2', course: 'STAT 210', title: 'Applied Statistics Final', date: '2026-12-16', room: 'Science 112', topics: 'ANOVA, Linear Regression, Bayesian Inference, R Diagnostics', confidence: 3 },
+          { id: 'e3', course: 'CS 105', title: 'Algorithms & Complexity Final', date: '2026-12-18', room: 'Lab 401', topics: 'Trees, Graphs, Dynamic Programming & Big-O Proofs', confidence: 5 }
+        ],
+        lectureNotes: [
+          {
+            id: 'ln1',
+            course: 'PSYC 201',
+            date: '2026-12-04',
+            title: 'Week 13: Long-Term Potentiation & Hippocampal Replay',
+            body: 'Key takeaway: Sleep spindles during slow-wave sleep coordinate hippocampal-neocortical dialogue, stabilizing declarative memories. Review Hebbian plasticity diagrams before the final.'
+          },
+          {
+            id: 'ln2',
+            course: 'CS 105',
+            date: '2026-12-02',
+            title: 'Shortest Paths: Dijkstra vs. Bellman-Ford',
+            body: 'Dijkstra runs in O((V + E) log V) with a binary min-heap and requires non-negative edge weights. Use Bellman-Ford when negative edge weights exist.'
+          }
+        ],
+        readings: [
+          { id: 'rd1', course: 'PSYC 201', title: 'Principles of Cognitive Neuroscience (Ch. 1–14)', pagesRead: 340, totalPages: 410 },
+          { id: 'rd2', course: 'PHIL 115', title: 'Weapons of Math Destruction — Cathy O’Neil', pagesRead: 210, totalPages: 256 }
+        ],
+        projects: [
+          {
+            id: 'pr1',
+            course: 'CS 105',
+            title: 'Campus Route Optimizer Capstone',
+            due: '2026-12-13',
+            steps: [
+              { text: 'Build graph adjacency list parser', done: true },
+              { text: 'Implement A* heuristic search', done: true },
+              { text: 'Write unit benchmarks & README', done: false }
+            ]
+          },
+          {
+            id: 'pr2',
+            course: 'PSYC 201',
+            title: 'Literature Review & Meta-Analysis',
+            due: '2026-12-11',
+            steps: [
+              { text: 'Screen 15 peer-reviewed studies', done: true },
+              { text: 'Draft Discussion & Limitations section', done: false }
+            ]
+          }
+        ],
+        studyLogs: [
+          { id: 'sl1', date: todayStr, subject: 'PSYC 201 Flashcards', minutes: 50 },
+          { id: 'sl2', date: todayStr, subject: 'STAT 210 R Practice', minutes: 100 }
+        ],
+        journalEntries: [
+          {
+            id: 'je1',
+            date: todayStr,
+            mood: 'Calm & Motivated',
+            text: 'Breaking revision into 50-minute blocks has kept finals stress manageable. Feeling steady and prepared.'
+          }
+        ],
+        reminders: [
+          { id: 'rm1', tag: 'Deadline', title: 'Return 2 library reference books before Dec 18', done: false },
+          { id: 'rm2', tag: 'Admin', title: 'Confirm Spring 2027 lab section enrollment', done: true }
+        ],
+        weekly: {
+          mainFocus: 'Complete PSYC 201 Term Paper & review STAT 210 practice exams',
+          todos: [
+            { id: 'wt1', text: 'Summarize Chapter 12 & 13 readings', done: true },
+            { id: 'wt2', text: 'Complete STAT 210 mock exam', done: false },
+            { id: 'wt3', text: 'Practice 40 Anki flashcards for Cognitive Neuro', done: false }
+          ],
+          blocks: [
+            { id: 'wb1', day: 'Mon', time: '09:00 – 10:30', title: 'PSYC 201 Lecture', location: 'Hall 304', type: 'class' },
+            { id: 'wb2', day: 'Mon', time: '14:00 – 16:00', title: 'Deep Work: Term Paper', location: 'Library 4F', type: 'study' },
+            { id: 'wb3', day: 'Tue', time: '10:00 – 11:30', title: 'STAT 210 Lecture', location: 'Science 112', type: 'class' },
+            { id: 'wb4', day: 'Tue', time: '14:00 – 16:30', title: 'Problem Sets & R Lab', location: 'Main Library', type: 'study' },
+            { id: 'wb5', day: 'Wed', time: '09:00 – 10:30', title: 'PSYC 201 Lecture', location: 'Hall 304', type: 'class' },
+            { id: 'wb6', day: 'Wed', time: '11:00 – 12:30', title: 'CS 105 Lecture', location: 'Tech 208', type: 'class' },
+            { id: 'wb7', day: 'Thu', time: '10:00 – 11:30', title: 'STAT 210 R Lab', location: 'Science 112', type: 'lab' },
+            { id: 'wb8', day: 'Thu', time: '15:00 – 17:00', title: 'Exam Past Papers', location: 'Study Lounge', type: 'study' },
+            { id: 'wb9', day: 'Fri', time: '11:00 – 12:30', title: 'CS 105 Lecture', location: 'Tech 208', type: 'class' },
+            { id: 'wb10', day: 'Sat', time: '10:00 – 12:30', title: 'Weekly Review & Flashcards', location: 'Home Desk', type: 'study' }
+          ]
+        }
+      };
+    }
+
+    function createBlankState() {
+      const s = createDemoState();
+      const todayStr = getTodayISODate();
+      s.activeDailyDate = todayStr;
+      s.scratchpad = '';
+      s.profile = {
+        name: '', academicYear: '2026 – 2027', university: '', major: '',
+        studentId: '', advisor: '', sem1Dates: '', sem1Focus: '',
+        sem2Dates: '', sem2Focus: '', personalGoals: '', yearTheme: '',
+        emergencyName: '', emergencyPhone: '', emergencyNotes: ''
+      };
+      s.cgpaHistory = { priorCredits: 0, priorGpa: 0 };
+      s.annual.goals = [{ id: 'ag1', title: 'Maintain strong academic standing', category: 'Academic', progress: 0, done: false }];
+      s.annual.importantDates = [];
+      s.annual.milestones = [
+        { id: 'ms1', term: 'Term 1', title: 'Semester Kickoff', desc: 'Organize syllabi & schedule', done: false },
+        { id: 'ms2', term: 'Midterms', title: 'Mid-Year Review', desc: 'Assess grades & study habits', done: false }
+      ];
+      s.annual.achievements = [];
+      s.annual.reflection = { proudest: '', lesson: '', carryForward: '' };
+      ACADEMIC_MONTHS.forEach(m => { s.months[m.key] = createEmptyMonthData(); });
+      s.dailyEntries = { [todayStr]: createEmptyDailyEntry() };
+      s.courses = [];
+      s.assignments = [];
+      s.exams = [];
+      s.lectureNotes = [];
+      s.readings = [];
+      s.projects = [];
+      s.studyLogs = [];
+      s.journalEntries = [];
+      s.reminders = [];
+      s.weekly = { mainFocus: '', todos: [], blocks: [] };
+      return s;
+    }
+
+    let state = null;
+    let saveTimer = null;
+
+    function saveState(showNotice = false, msg = 'Saved to IndexedDB') {
+      document.getElementById('desktop-save-status').textContent = 'Saving...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        await writeToIndexedDB(state);
+        document.getElementById('desktop-save-status').textContent = 'Saved Locally';
+        if (showNotice) showToast(msg);
+      }, 150);
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS: TOAST & CUSTOM MODAL
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2600);
+    }
+
+    function openCustomModal({ title, body, showInput = false, defaultValue = '', placeholder = '', confirmLabel = 'Confirm', onConfirm }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const inputWrap = document.getElementById('modal-input-wrap');
+      const inputEl = document.getElementById('modal-input');
+      const confirmBtn = document.getElementById('modal-confirm');
+      const cancelBtn = document.getElementById('modal-cancel');
+
+      confirmBtn.textContent = confirmLabel;
+      if (showInput) {
+        inputWrap.classList.remove('hidden');
+        inputEl.value = defaultValue;
+        inputEl.placeholder = placeholder;
+      } else {
+        inputWrap.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (showInput) setTimeout(() => inputEl.focus(), 50);
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = () => {
+        const val = showInput ? inputEl.value : true;
+        close();
+        if (onConfirm) onConfirm(val);
+      };
+      inputEl.onkeydown = (e) => {
+        if (e.key === 'Enter') confirmBtn.click();
+        if (e.key === 'Escape') close();
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & SIDEBAR
+    // =========================================================================
+    function getOrderedMonths() {
+      const order = state.yearCycle === 'academic' ? ACADEMIC_MONTH_ORDER : CALENDAR_MONTH_ORDER;
+      return order.map(k => ACADEMIC_MONTHS.find(m => m.key === k));
+    }
+
+    function navigateTo(viewName, monthKey = null) {
+      state.activeView = viewName;
+      if (monthKey) state.activeMonthKey = monthKey;
+      saveState(false);
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.nav === viewName) {
+          btn.classList.add('bg-espresso', 'text-cream', 'shadow-xs');
+          btn.classList.remove('text-mocha', 'hover:bg-beige');
+        } else {
+          btn.classList.remove('bg-espresso', 'text-cream', 'shadow-xs');
+          btn.classList.add('text-mocha', 'hover:bg-beige');
+        }
+      });
+
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+      renderActiveView();
+    }
+
+    function renderSidebarMonths() {
+      const grid = document.getElementById('sidebar-months-grid');
+      document.getElementById('sidebar-cycle-label').textContent = state.yearCycle === 'academic' ? 'Aug–Jul' : 'Jan–Dec';
+      grid.innerHTML = getOrderedMonths().map(m => {
+        const active = state.activeView === 'monthly' && state.activeMonthKey === m.key;
+        return `
+          <button onclick="navigateTo('monthly', '${m.key}')"
+            class="px-1.5 py-1.5 rounded-lg text-[11px] font-medium transition text-center ${
+              active ? 'bg-sage text-paper font-semibold' : 'bg-cream text-mocha hover:bg-beige hover:text-espresso border border-sand/60'
+            }">
+            ${m.name.slice(0, 3)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActiveView() {
+      renderSidebarMonths();
+      switch (state.activeView) {
+        case 'dashboard': renderDashboard(); break;
+        case 'daily': renderDaily(); break;
+        case 'weekly': renderWeekly(); break;
+        case 'monthly': renderMonthly(); break;
+        case 'annual': renderAnnual(); break;
+        case 'courses': renderCourses(); break;
+        case 'notes': renderNotesHub(); break;
+        case 'productivity': renderProductivity(); break;
+        case 'profile': renderProfile(); break;
+      }
+    }
+
+    // =========================================================================
+    // 6. GPA & CGPA CALCULATIONS
+    // =========================================================================
+    function calculateGPAStats() {
+      let termPoints = 0;
+      let termGradedCredits = 0;
+      let termAllCredits = 0;
+
+      state.courses.forEach(c => {
+        const cr = parseFloat(c.credits) || 0;
+        termAllCredits += cr;
+        const pts = GRADE_POINTS[c.grade];
+        if (cr > 0 && pts !== null && pts !== undefined) {
+          termPoints += pts * cr;
+          termGradedCredits += cr;
+        }
+      });
+
+      const termGpa = termGradedCredits > 0 ? termPoints / termGradedCredits : 0;
+
+      const priorCr = parseFloat(state.cgpaHistory?.priorCredits) || 0;
+      const priorGpa = parseFloat(state.cgpaHistory?.priorGpa) || 0;
+      const combinedCredits = priorCr + termGradedCredits;
+      const cgpa = combinedCredits > 0
+        ? ((priorCr * priorGpa) + termPoints) / combinedCredits
+        : termGpa;
+
+      return {
+        termGpa: termGpa.toFixed(2),
+        cgpa: cgpa.toFixed(2),
+        termAllCredits
+      };
+    }
+
+    // =========================================================================
+    // 7. POMODORO / STUDY-HOUR TIMER ENGINE
+    // =========================================================================
+    let pomoSeconds = 25 * 60;
+    let pomoTotalSeconds = 25 * 60;
+    let pomoInterval = null;
+    let pomoRunning = false;
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplays() {
+      const str = formatTimer(pomoSeconds);
+      const d1 = document.getElementById('dash-timer-display');
+      const d2 = document.getElementById('prod-timer-display');
+      if (d1) d1.textContent = str;
+      if (d2) d2.textContent = str;
+
+      const btnLabel = pomoRunning ? 'Pause' : 'Start';
+      const b1 = document.getElementById('dash-timer-btn');
+      const b2 = document.getElementById('prod-timer-btn');
+      if (b1) b1.textContent = btnLabel;
+      if (b2) b2.textContent = pomoRunning ? 'Pause Session' : 'Start Session';
+    }
+
+    function setPomodoroMode(minutes) {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoTotalSeconds = minutes * 60;
+      pomoSeconds = pomoTotalSeconds;
+      updateTimerDisplays();
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+      pomoSeconds = pomoTotalSeconds;
+      updateTimerDisplays();
+    }
+
+    function togglePomodoro() {
+      if (pomoRunning) {
+        clearInterval(pomoInterval);
+        pomoRunning = false;
+        updateTimerDisplays();
+        return;
+      }
+      pomoRunning = true;
+      updateTimerDisplays();
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updateTimerDisplays();
+        } else {
+          clearInterval(pomoInterval);
+          pomoRunning = false;
+          const minsLogged = Math.round(pomoTotalSeconds / 60);
+          recordStudySession(minsLogged);
+          pomoSeconds = pomoTotalSeconds;
+          updateTimerDisplays();
+          showToast(`Focus complete! Logged ${minsLogged} mins to today.`);
+        }
+      }, 1000);
+    }
+
+    function logCompletedPomodoroManual() {
+      const mins = Math.max(5, Math.round(pomoTotalSeconds / 60));
+      recordStudySession(mins);
+      showToast(`Logged ${mins} mins study session`);
+    }
+
+    function recordStudySession(minutes) {
+      const todayStr = getTodayISODate();
+      const subjInput = document.getElementById('prod-timer-subject');
+      const subject = (subjInput && subjInput.value.trim()) || 'Focused Study Session';
+      state.studyLogs.unshift({
+        id: 'sl_' + Date.now(),
+        date: todayStr,
+        subject,
+        minutes
+      });
+      const entry = ensureDailyEntry(todayStr);
+      entry.studyHours = Number(((parseFloat(entry.studyHours) || 0) + minutes / 60).toFixed(2));
+      saveState(false);
+      renderActiveView();
+    }
+
+    // =========================================================================
+    // 8. VIEW 0: DASHBOARD RENDERER
+    // =========================================================================
+    function ensureDailyEntry(dateStr) {
+      if (!state.dailyEntries) state.dailyEntries = {};
+      if (!state.dailyEntries[dateStr]) {
+        state.dailyEntries[dateStr] = createEmptyDailyEntry();
+      }
+      return state.dailyEntries[dateStr];
+    }
+
+    function renderDashboard() {
+      const p = state.profile;
+      const now = new Date();
+      document.getElementById('dash-today-date').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      document.getElementById('dash-student-name').textContent = p.name || 'Scholar';
+      document.getElementById('dash-university').textContent = p.university || 'Your University';
+      document.getElementById('dash-major').textContent = p.major || 'Academic Program';
+      document.getElementById('dash-year').textContent = p.academicYear || '2026–2027';
+
+      const { termGpa, cgpa, termAllCredits } = calculateGPAStats();
+      document.getElementById('dash-gpa').textContent = cgpa;
+      document.getElementById('dash-term-gpa').textContent = termGpa;
+      document.getElementById('dash-credits').textContent = `${termAllCredits} Credits`;
+
+      const pendingAssignments = state.assignments.filter(a => !a.done);
+      const doneAssignments = state.assignments.filter(a => a.done);
+      document.getElementById('dash-tasks-pending').textContent = pendingAssignments.length;
+      document.getElementById('dash-tasks-done').textContent = `${doneAssignments.length} Completed`;
+
+      // Weekly Progress
+      const wTodos = state.weekly.todos || [];
+      const wDone = wTodos.filter(t => t.done).length;
+      const wPct = wTodos.length > 0 ? Math.round((wDone / wTodos.length) * 100) : 0;
+      document.getElementById('dash-weekly-pct').textContent = `${wPct}%`;
+      document.getElementById('dash-weekly-ratio').textContent = `${wDone} / ${wTodos.length}`;
+      document.getElementById('dash-weekly-bar').style.width = `${wPct}%`;
+
+      // Annual Goals Progress
+      const goals = state.annual.goals || [];
+      const avgPct = goals.length > 0
+        ? Math.round(goals.reduce((acc, g) => acc + (g.done ? 100 : (Number(g.progress) || 0)), 0) / goals.length)
+        : 0;
+      const completedGoals = goals.filter(g => g.done || Number(g.progress) >= 100).length;
+      document.getElementById('dash-goals-pct').textContent = `${avgPct}%`;
+      document.getElementById('dash-goals-ratio').textContent = `${completedGoals} / ${goals.length} Goals`;
+      document.getElementById('dash-goals-bar').style.width = `${avgPct}%`;
+
+      // Today's Priorities & Water
+      const todayStr = getTodayISODate();
+      const todayEntry = ensureDailyEntry(todayStr);
+      document.getElementById('dash-water-count').textContent = `${todayEntry.water || 0}/8`;
+      document.getElementById('dash-study-hours-today').textContent = `${todayEntry.studyHours || 0}h today`;
+
+      const todayTodosEl = document.getElementById('dash-today-todos');
+      todayTodosEl.innerHTML = todayEntry.todos.length === 0
+        ? `<p class="text-xs text-mocha py-4 text-center">No priorities logged for today yet. Click "+ Add" above.</p>`
+        : todayEntry.todos.slice(0, 5).map((t, idx) => `
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream border border-sand">
+            <input type="checkbox" class="sage-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodayTodo(${idx})" />
+            <span class="text-xs flex-1 ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}">${escapeHtml(t.text)}</span>
+          </div>
+        `).join('');
+
+      // Today's Schedule (matching current day of week)
+      const dayCodes = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const todayDayCode = dayCodes[now.getDay()];
+      document.getElementById('dash-schedule-day-label').textContent = `${now.toLocaleDateString('en-US', { weekday: 'long' })} timetable`;
+      const todayBlocks = (state.weekly.blocks || [])
+        .filter(b => b.day === todayDayCode)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      const schedEl = document.getElementById('dash-today-schedule');
+      schedEl.innerHTML = todayBlocks.length === 0
+        ? `<p class="text-xs text-mocha py-6 text-center bg-cream rounded-xl border border-sand">No classes scheduled for ${todayDayCode}. Enjoy flexible study time!</p>`
+        : todayBlocks.map(b => `
+          <div class="p-3 rounded-xl bg-cream border border-sand flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-code font-semibold text-sage-dark block">${escapeHtml(b.time)}</span>
+              <span class="text-xs font-semibold text-espresso">${escapeHtml(b.title)}</span>
+            </div>
+            <span class="text-[11px] text-mocha bg-paper px-2.5 py-1 rounded-lg border border-sand/80">${escapeHtml(b.location)}</span>
+          </div>
+        `).join('');
+
+      // Upcoming Exams
+      const examsEl = document.getElementById('dash-exams-list');
+      const sortedExams = [...state.exams].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).slice(0, 3);
+      examsEl.innerHTML = sortedExams.length === 0
+        ? `<p class="text-xs text-mocha py-2">No upcoming exams logged.</p>`
+        : sortedExams.map(ex => `
+          <div class="p-2.5 rounded-xl bg-cream border border-sand flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-sage-dark">${escapeHtml(ex.course)}</span>
+              <p class="text-xs font-medium text-espresso truncate">${escapeHtml(ex.title)}</p>
+            </div>
+            <span class="text-[11px] font-code text-terracotta font-semibold shrink-0">${escapeHtml(ex.date || 'TBD')}</span>
+          </div>
+        `).join('');
+
+      // Upcoming Assignments
+      const listEl = document.getElementById('dash-deadlines-list');
+      const upcoming = [...pendingAssignments].sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 5);
+      listEl.innerHTML = upcoming.length === 0
+        ? `<div class="py-6 text-center text-sm text-mocha">All assignments are completed!</div>`
+        : upcoming.map(item => `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="sage-checkbox" ${item.done ? 'checked' : ''} onchange="toggleAssignmentDone('${item.id}')" />
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-espresso truncate">${escapeHtml(item.title)}</p>
+                <p class="text-xs text-mocha">${escapeHtml(item.course)} · Due ${escapeHtml(item.due || 'TBD')}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${priorityBadgeClass(item.priority)}">${item.priority}</span>
+          </div>
+        `).join('');
+
+      // Scratchpad
+      const pad = document.getElementById('dash-scratchpad');
+      pad.value = state.scratchpad || '';
+      pad.oninput = (e) => {
+        state.scratchpad = e.target.value;
+        saveState(false);
+      };
+      updateTimerDisplays();
+    }
+
+    function addDashboardTodayTask() {
+      openCustomModal({
+        title: "Add Today's Priority",
+        body: 'Enter a focused task for today:',
+        showInput: true,
+        placeholder: 'e.g., Review Chapter 5 summary notes',
+        confirmLabel: 'Add Priority',
+        onConfirm: (val) => {
+          if (!val || !val.trim()) return;
+          const entry = ensureDailyEntry(getTodayISODate());
+          entry.todos.push({ id: 'dt_' + Date.now(), text: val.trim(), done: false });
+          saveState(true, 'Added to today’s priorities');
+          renderDashboard();
+        }
+      });
+    }
+
+    function toggleTodayTodo(idx) {
+      const entry = ensureDailyEntry(getTodayISODate());
+      if (entry.todos[idx]) {
+        entry.todos[idx].done = !entry.todos[idx].done;
+        saveState(false);
+        renderDashboard();
+      }
+    }
+
+    function incrementTodayWater() {
+      const entry = ensureDailyEntry(getTodayISODate());
+      entry.water = Math.min(8, (entry.water || 0) + 1);
+      saveState(true, `Water intake: ${entry.water}/8 glasses`);
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 9. VIEW 1: DAILY PLANNER RENDERER
+    // =========================================================================
+    function renderDaily() {
+      const dateStr = state.activeDailyDate || getTodayISODate();
+      state.activeDailyDate = dateStr;
+      const entry = ensureDailyEntry(dateStr);
+
+      const picker = document.getElementById('daily-date-picker');
+      picker.value = dateStr;
+      picker.onchange = (e) => {
+        if (e.target.value) {
+          state.activeDailyDate = e.target.value;
+          saveState(false);
+          renderDaily();
+        }
+      };
+
+      const parsedDate = new Date(dateStr + 'T12:00:00');
+      document.getElementById('daily-heading').textContent = parsedDate.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      // Hourly Time Slots (07:00 - 21:00)
+      const hours = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
+      const slotsEl = document.getElementById('daily-schedule-slots');
+      slotsEl.innerHTML = hours.map(hr => {
+        const val = (entry.slots && entry.slots[hr]) || '';
+        return `
+          <div class="flex items-center gap-3 p-2 rounded-xl border ${val ? 'bg-sage-light/45 border-sage/35' : 'bg-cream/60 border-sand/70'}">
+            <span class="font-code text-xs font-semibold text-mocha w-14 shrink-0">${hr}</span>
+            <input type="text" value="${escapeAttr(val)}" placeholder="Open block — add lecture, study session, or break..."
+              onchange="updateDailySlot('${dateStr}', '${hr}', this.value)"
+              class="editorial-input w-full text-sm ${val ? 'font-medium text-espresso' : 'text-mocha'}" />
+          </div>
+        `;
+      }).join('');
+
+      // Daily To-Dos
+      const todosEl = document.getElementById('daily-todos-list');
+      todosEl.innerHTML = entry.todos.length === 0
+        ? `<p class="text-xs text-mocha py-3 text-center">No tasks for this day yet.</p>`
+        : entry.todos.map((t, idx) => `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-cream border border-sand">
+            <input type="checkbox" class="sage-checkbox" ${t.done ? 'checked' : ''} onchange="updateDailyTodo('${dateStr}', ${idx}, 'done', this.checked)" />
+            <input type="text" value="${escapeAttr(t.text)}" onchange="updateDailyTodo('${dateStr}', ${idx}, 'text', this.value)"
+              class="editorial-input flex-1 text-xs ${t.done ? 'line-through text-taupe' : 'text-espresso font-medium'}" />
+            <button onclick="deleteDailyTodo('${dateStr}', ${idx})" class="text-taupe hover:text-terracotta text-xs px-1">✕</button>
+          </div>
+        `).join('');
+
+      // Water Intake Glasses
+      const waterCount = entry.water || 0;
+      document.getElementById('daily-water-label').textContent = `${waterCount} / 8`;
+      const waterGrid = document.getElementById('daily-water-glasses');
+      waterGrid.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `
+        <button onclick="setDailyWater('${dateStr}', ${n})"
+          class="h-9 rounded-xl border text-xs font-semibold transition flex items-center justify-center ${
+            n <= waterCount ? 'bg-sage text-paper border-sage' : 'bg-cream text-taupe border-sand hover:border-sage'
+          }" title="${n} glass(es)">
+          ${n}
+        </button>
+      `).join('');
+
+      // Study Hours Input
+      const studyInput = document.getElementById('daily-study-hours-input');
+      studyInput.value = entry.studyHours || 0;
+      studyInput.onchange = (e) => {
+        entry.studyHours = parseFloat(e.target.value) || 0;
+        saveState(true, 'Study hours updated');
+      };
+
+      // Mood Buttons
+      const moods = ['Energized', 'Focused', 'Calm', 'Tired', 'Stressed'];
+      const moodContainer = document.getElementById('daily-mood-buttons');
+      moodContainer.innerHTML = moods.map(m => `
+        <button onclick="setDailyMood('${dateStr}', '${m}')"
+          class="py-1.5 px-1 rounded-lg text-[11px] font-medium border transition text-center ${
+            entry.mood === m ? 'bg-espresso text-cream border-espresso font-semibold' : 'bg-cream text-mocha border-sand hover:bg-beige'
+          }">
+          ${m}
+        </button>
+      `).join('');
+
+      // Gratitude & Reflection
+      const gratEl = document.getElementById('daily-gratitude');
+      const refEl = document.getElementById('daily-reflection');
+      gratEl.value = entry.gratitude || '';
+      refEl.value = entry.reflection || '';
+      gratEl.oninput = (e) => { entry.gratitude = e.target.value; saveState(false); };
+      refEl.oninput = (e) => { entry.reflection = e.target.value; saveState(false); };
+    }
+
+    function shiftDailyDate(offsetDays) {
+      const current = new Date((state.activeDailyDate || getTodayISODate()) + 'T12:00:00');
+      current.setDate(current.getDate() + offsetDays);
+      const y = current.getFullYear();
+      const m = String(current.getMonth() + 1).padStart(2, '0');
+      const d = String(current.getDate()).padStart(2, '0');
+      state.activeDailyDate = `${y}-${m}-${d}`;
+      saveState(false);
+      renderDaily();
+    }
+
+    function jumpToToday() {
+      state.activeDailyDate = getTodayISODate();
+      saveState(false);
+      renderDaily();
+    }
+
+    function importWeeklyIntoDaily() {
+      const dateStr = state.activeDailyDate || getTodayISODate();
+      const entry = ensureDailyEntry(dateStr);
+      const parsed = new Date(dateStr + 'T12:00:00');
+      const dayCode = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][parsed.getDay()];
+      const blocks = (state.weekly.blocks || []).filter(b => b.day === dayCode);
+
+      if (blocks.length === 0) {
+        showToast(`No weekly classes configured for ${dayCode}`);
+        return;
+      }
+      blocks.forEach(b => {
+        const startHour = b.time.slice(0, 2) + ':00';
+        if (entry.slots.hasOwnProperty(startHour)) {
+          entry.slots[startHour] = `${b.title} (${b.location})`;
+        }
+      });
+      saveState(true, `Synced ${dayCode} timetable blocks`);
+      renderDaily();
+    }
+
+    function updateDailySlot(dateStr, hr, val) {
+      const entry = ensureDailyEntry(dateStr);
+      entry.slots[hr] = val;
+      saveState(false);
+      renderDaily();
+    }
+    function updateDailyTodo(dateStr, idx, field, val) {
+      const entry = ensureDailyEntry(dateStr);
+      entry.todos[idx][field] = val;
+      saveState(false);
+      renderDaily();
+    }
+    function deleteDailyTodo(dateStr, idx) {
+      const entry = ensureDailyEntry(dateStr);
+      entry.todos.splice(idx, 1);
+      saveState(true, 'Task removed');
+      renderDaily();
+    }
+    function setDailyWater(dateStr, count) {
+      const entry = ensureDailyEntry(dateStr);
+      entry.water = entry.water === count ? count - 1 : count;
+      saveState(false);
+      renderDaily();
+    }
+    function setDailyMood(dateStr, mood) {
+      const entry = ensureDailyEntry(dateStr);
+      entry.mood = mood;
+      saveState(false);
+      renderDaily();
+    }
+
+    // =========================================================================
+    // 10. VIEW 2: WEEKLY & TIMETABLE RENDERER
+    // =========================================================================
+    function renderWeekly() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const fullDayNames = {
+        Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday',
+        Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday'
+      };
+
+      const container = document.getElementById('weekly-grid-container');
+      container.innerHTML = days.map(day => {
+        const blocks = state.weekly.blocks
+          .map((b, realIdx) => ({ ...b, realIdx }))
+          .filter(b => b.day === day)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        const blocksHtml = blocks.length === 0
+          ? `<div class="py-8 text-center text-[11px] text-taupe border border-dashed border-sand rounded-xl">Open day</div>`
+          : blocks.map(b => {
+            const cardStyle = b.type === 'study'
+              ? 'bg-beige/90 border-sand text-espresso'
+              : b.type === 'lab'
+                ? 'bg-cream border-terracotta/40 text-espresso'
+                : 'bg-sage-light/75 border-sage/40 text-espresso';
+            return `
+              <div class="p-2.5 rounded-xl border ${cardStyle} space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" value="${escapeAttr(b.time)}" onchange="updateWeeklyBlock(${b.realIdx}, 'time', this.value)"
+                    class="bg-transparent font-code text-[10px] font-bold text-sage-dark w-full focus:outline-none" />
+                  <button onclick="deleteWeeklyBlock(${b.realIdx})" class="opacity-60 hover:opacity-100 text-terracotta text-xs">✕</button>
+                </div>
+                <input type="text" value="${escapeAttr(b.title)}" onchange="updateWeeklyBlock(${b.realIdx}, 'title', this.value)"
+                  class="bg-transparent text-xs font-semibold text-espresso w-full focus:outline-none" />
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" value="${escapeAttr(b.location)}" onchange="updateWeeklyBlock(${b.realIdx}, 'location', this.value)"
+                    class="bg-transparent text-[10px] text-mocha w-full focus:outline-none" placeholder="Room" />
+                  <select onchange="updateWeeklyBlock(${b.realIdx}, 'type', this.value)" class="bg-transparent text-[9px] text-mocha focus:outline-none">
+                    <option value="class" ${b.type === 'class' ? 'selected' : ''}>Class</option>
+                    <option value="study" ${b.type === 'study' ? 'selected' : ''}>Study</option>
+                    <option value="lab" ${b.type === 'lab' ? 'selected' : ''}>Lab</option>
+                  </select>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+        return `
+          <div class="flex flex-col space-y-2.5">
+            <div class="pb-2 border-b border-sand flex items-center justify-between">
+              <span class="font-editorial text-lg font-bold text-espresso">${fullDayNames[day]}</span>
+              <button onclick="quickAddBlockForDay('${day}')" class="w-6 h-6 rounded-lg bg-cream hover:bg-beige text-mocha text-xs flex items-center justify-center">+</button>
+            </div>
+            <div class="space-y-2">${blocksHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const focusEl = document.getElementById('weekly-main-focus');
+      focusEl.value = state.weekly.mainFocus || '';
+      focusEl.oninput = (e) => { state.weekly.mainFocus = e.target.value; saveState(false); };
+
+      const todosEl = document.getElementById('weekly-todos-list');
+      todosEl.innerHTML = state.weekly.todos.map((t, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-cream border border-sand">
+          <input type="checkbox" class="sage-checkbox" ${t.done ? 'checked' : ''} onchange="updateWeeklyTodo(${idx}, 'done', this.checked)" />
+          <input type="text" value="${escapeAttr(t.text)}" onchange="updateWeeklyTodo(${idx}, 'text', this.value)"
+            class="editorial-input flex-1 text-xs ${t.done ? 'line-through text-taupe' : 'text-espresso'}" />
+          <button onclick="deleteWeeklyTodo(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function quickAddBlockForDay(day) {
+      state.weekly.blocks.push({
+        id: 'wb_' + Date.now(), day, time: '14:00 – 15:30',
+        title: 'Study Session', location: 'Library', type: 'study'
+      });
+      saveState(true, `Added block to ${day}`);
+      renderWeekly();
+    }
+    function updateWeeklyBlock(idx, field, val) {
+      state.weekly.blocks[idx][field] = val;
+      saveState(false);
+      renderWeekly();
+    }
+    function deleteWeeklyBlock(idx) {
+      state.weekly.blocks.splice(idx, 1);
+      saveState(true, 'Time block removed');
+      renderWeekly();
+    }
+    function updateWeeklyTodo(idx, field, val) {
+      state.weekly.todos[idx][field] = val;
+      saveState(false);
+      renderWeekly();
+    }
+    function deleteWeeklyTodo(idx) {
+      state.weekly.todos.splice(idx, 1);
+      saveState(true, 'Weekly task removed');
+      renderWeekly();
+    }
+
+    // =========================================================================
+    // 11. VIEW 3: MONTHLY PLANNER (12 INDIVIDUAL MONTHS)
+    // =========================================================================
+    function renderMonthly() {
+      const mObj = ACADEMIC_MONTHS.find(m => m.key === state.activeMonthKey) || ACADEMIC_MONTHS[0];
+      const mData = state.months[mObj.key];
+      const yearNum = state.yearCycle === 'academic' ? (state.baseYear + mObj.yearOffset) : state.baseYear;
+
+      document.getElementById('monthly-heading').textContent = `${mObj.name} ${yearNum}`;
+
+      const tabsBar = document.getElementById('monthly-tabs-bar');
+      tabsBar.innerHTML = getOrderedMonths().map(m => {
+        const active = m.key === mObj.key;
+        return `
+          <button onclick="navigateTo('monthly', '${m.key}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+              active ? 'bg-espresso text-cream font-semibold' : 'bg-paper border border-sand text-mocha hover:bg-beige'
+            }">
+            ${m.name.slice(0, 3)}
+          </button>
+        `;
+      }).join('');
+
+      const calGrid = document.getElementById('monthly-calendar-grid');
+      const noteKeys = Object.keys(mData.dayNotes || {}).filter(k => mData.dayNotes[k]);
+      document.getElementById('monthly-event-count').textContent = `${noteKeys.length} Scheduled`;
+
+      let calHtml = '';
+      for (let i = 0; i < mObj.startDay; i++) {
+        calHtml += `<div class="h-20 sm:h-24 rounded-xl bg-cream/40 border border-sand/40"></div>`;
+      }
+      for (let d = 1; d <= mObj.days; d++) {
+        const note = (mData.dayNotes && mData.dayNotes[d]) || '';
+        calHtml += `
+          <div onclick="editMonthDayNote('${mObj.key}', ${d})"
+            class="h-20 sm:h-24 rounded-xl p-2 border transition cursor-pointer flex flex-col justify-between overflow-hidden ${
+              note ? 'bg-sage-light/55 border-sage/50 hover:border-sage' : 'bg-cream/80 border-sand hover:bg-beige/60'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold ${note ? 'text-sage-dark' : 'text-espresso'}">${d}</span>
+              ${note ? '<span class="w-1.5 h-1.5 rounded-full bg-sage"></span>' : ''}
+            </div>
+            <p class="text-[11px] leading-snug text-espresso line-clamp-2 font-medium">${escapeHtml(note)}</p>
+          </div>
+        `;
+      }
+      calGrid.innerHTML = calHtml;
+
+      const prioEl = document.getElementById('monthly-priorities-list');
+      prioEl.innerHTML = mData.priorities.map((p, idx) => `
+        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-cream border border-sand">
+          <span class="font-editorial text-lg font-bold text-sage-dark w-5">0${idx + 1}</span>
+          <input type="checkbox" class="sage-checkbox" ${p.done ? 'checked' : ''} onchange="updateMonthPriority('${mObj.key}', ${idx}, 'done', this.checked)" />
+          <input type="text" value="${escapeAttr(p.text)}" placeholder="Priority #${idx + 1}..."
+            onchange="updateMonthPriority('${mObj.key}', ${idx}, 'text', this.value)"
+            class="editorial-input w-full text-sm ${p.done ? 'line-through text-taupe' : 'text-espresso'}" />
+        </div>
+      `).join('');
+
+      const tasksEl = document.getElementById('monthly-tasks-list');
+      tasksEl.innerHTML = mData.tasks.length === 0
+        ? `<p class="text-xs text-mocha py-4 text-center">No tasks added for ${mObj.name} yet.</p>`
+        : mData.tasks.map((t, idx) => `
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-cream border border-sand">
+            <input type="checkbox" class="sage-checkbox" ${t.done ? 'checked' : ''} onchange="updateMonthTask('${mObj.key}', ${idx}, 'done', this.checked)" />
+            <div class="flex-1 min-w-0">
+              <input type="text" value="${escapeAttr(t.text)}" onchange="updateMonthTask('${mObj.key}', ${idx}, 'text', this.value)"
+                class="editorial-input w-full text-xs font-medium ${t.done ? 'line-through text-taupe' : 'text-espresso'}" />
+              <div class="flex gap-2 mt-1">
+                <input type="text" value="${escapeAttr(t.course)}" placeholder="Course" onchange="updateMonthTask('${mObj.key}', ${idx}, 'course', this.value)"
+                  class="editorial-input w-20 text-[10px] text-sage-dark font-semibold" />
+                <input type="text" value="${escapeAttr(t.due)}" placeholder="Due date" onchange="updateMonthTask('${mObj.key}', ${idx}, 'due', this.value)"
+                  class="editorial-input w-20 text-[10px] text-mocha" />
+              </div>
+            </div>
+            <button onclick="deleteMonthTask('${mObj.key}', ${idx})" class="text-taupe hover:text-terracotta text-xs px-1">✕</button>
+          </div>
+        `).join('');
+
+      // Habits Table
+      const habitsContainer = document.getElementById('monthly-habits-table');
+      let totalPossible = mData.habits.length * mObj.days;
+      let totalChecked = 0;
+
+      let dayHeaders = '';
+      for (let d = 1; d <= mObj.days; d++) {
+        dayHeaders += `<div class="text-center text-[10px] font-semibold text-taupe">${d}</div>`;
+      }
+
+      const habitRows = mData.habits.map((h, hIdx) => {
+        let boxes = '';
+        for (let d = 1; d <= mObj.days; d++) {
+          const checked = Boolean(h.checks && h.checks[d]);
+          if (checked) totalChecked++;
+          boxes += `
+            <button onclick="toggleMonthHabit('${mObj.key}', ${hIdx}, ${d})"
+              class="w-5 h-5 rounded-md border text-[10px] flex items-center justify-center transition mx-auto ${
+                checked ? 'bg-sage border-sage text-paper font-bold' : 'bg-cream border-sand hover:border-sage'
+              }">
+              ${checked ? '✓' : ''}
+            </button>
+          `;
+        }
+        return `
+          <div class="grid items-center gap-1 py-2 border-b border-sand/50" style="grid-template-columns: 180px repeat(${mObj.days}, minmax(20px, 1fr)) 28px;">
+            <input type="text" value="${escapeAttr(h.name)}" onchange="renameMonthHabit('${mObj.key}', ${hIdx}, this.value)"
+              class="editorial-input text-xs font-medium text-espresso pr-2 truncate" />
+            ${boxes}
+            <button onclick="deleteMonthHabit('${mObj.key}', ${hIdx})" class="text-taupe hover:text-terracotta text-xs text-center">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      habitsContainer.innerHTML = `
+        <div class="grid items-center gap-1 pb-2 border-b border-sand" style="grid-template-columns: 180px repeat(${mObj.days}, minmax(20px, 1fr)) 28px;">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-mocha">Daily Habit / Routine</div>
+          ${dayHeaders}
+          <div></div>
+        </div>
+        ${habitRows}
+      `;
+
+      const habitPct = totalPossible > 0 ? Math.round((totalChecked / totalPossible) * 100) : 0;
+      document.getElementById('monthly-habit-rate').textContent = `${habitPct}% Consistency`;
+
+      // Budget
+      const budgetInput = document.getElementById('month-budget-limit');
+      budgetInput.value = mData.budgetLimit || 0;
+      budgetInput.oninput = (e) => {
+        mData.budgetLimit = parseFloat(e.target.value) || 0;
+        saveState(false);
+        updateBudgetSummary(mData);
+      };
+      updateBudgetSummary(mData);
+
+      const expEl = document.getElementById('monthly-expenses-list');
+      expEl.innerHTML = mData.expenses.length === 0
+        ? `<p class="text-xs text-mocha py-3 text-center">No expenses logged this month.</p>`
+        : mData.expenses.map((ex, idx) => `
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-cream border border-sand text-xs">
+            <input type="text" value="${escapeAttr(ex.title)}" onchange="updateMonthExpense('${mObj.key}', ${idx}, 'title', this.value)"
+              class="editorial-input flex-1 text-espresso font-medium" placeholder="Item" />
+            <input type="text" value="${escapeAttr(ex.category)}" onchange="updateMonthExpense('${mObj.key}', ${idx}, 'category', this.value)"
+              class="editorial-input w-24 text-mocha" placeholder="Category" />
+            <input type="number" value="${ex.amount}" onchange="updateMonthExpense('${mObj.key}', ${idx}, 'amount', this.value)"
+              class="editorial-input w-16 text-right font-code font-semibold text-espresso" />
+            <button onclick="deleteMonthExpense('${mObj.key}', ${idx})" class="text-taupe hover:text-terracotta px-1">✕</button>
+          </div>
+        `).join('');
+
+      const winsEl = document.getElementById('month-ref-wins');
+      const impEl = document.getElementById('month-ref-improve');
+      winsEl.value = mData.refWins || '';
+      impEl.value = mData.refImprove || '';
+      winsEl.oninput = (e) => { mData.refWins = e.target.value; saveState(false); };
+      impEl.oninput = (e) => { mData.refImprove = e.target.value; saveState(false); };
+    }
+
+    function updateBudgetSummary(mData) {
+      const spent = (mData.expenses || []).reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      const rem = (parseFloat(mData.budgetLimit) || 0) - spent;
+      document.getElementById('month-budget-spent').textContent = `$${spent.toFixed(0)}`;
+      document.getElementById('month-budget-summary').textContent = `$${rem.toFixed(0)}`;
+    }
+
+    function editMonthDayNote(monthKey, dayNum) {
+      const mObj = ACADEMIC_MONTHS.find(m => m.key === monthKey);
+      const currentNote = (state.months[monthKey].dayNotes && state.months[monthKey].dayNotes[dayNum]) || '';
+      openCustomModal({
+        title: `${mObj.name} ${dayNum} — Date Note`,
+        body: 'Add an exam, assignment deadline, or reminder for this date (leave blank to clear):',
+        showInput: true,
+        defaultValue: currentNote,
+        placeholder: 'e.g., CS 105 Quiz #2 · 11:00 AM',
+        confirmLabel: 'Save Date',
+        onConfirm: (val) => {
+          if (!state.months[monthKey].dayNotes) state.months[monthKey].dayNotes = {};
+          if (val.trim() === '') delete state.months[monthKey].dayNotes[dayNum];
+          else state.months[monthKey].dayNotes[dayNum] = val.trim();
+          saveState(true, 'Calendar date updated');
+          renderMonthly();
+        }
+      });
+    }
+
+    function updateMonthPriority(mKey, idx, field, val) { state.months[mKey].priorities[idx][field] = val; saveState(false); renderMonthly(); }
+    function updateMonthTask(mKey, idx, field, val) { state.months[mKey].tasks[idx][field] = val; saveState(false); renderMonthly(); }
+    function deleteMonthTask(mKey, idx) { state.months[mKey].tasks.splice(idx, 1); saveState(true, 'Task removed'); renderMonthly(); }
+    function toggleMonthHabit(mKey, hIdx, dayNum) {
+      const habit = state.months[mKey].habits[hIdx];
+      if (!habit.checks) habit.checks = {};
+      habit.checks[dayNum] = !habit.checks[dayNum];
+      saveState(false);
+      renderMonthly();
+    }
+    function renameMonthHabit(mKey, hIdx, val) { state.months[mKey].habits[hIdx].name = val; saveState(false); }
+    function deleteMonthHabit(mKey, hIdx) { state.months[mKey].habits.splice(hIdx, 1); saveState(true, 'Habit removed'); renderMonthly(); }
+    function updateMonthExpense(mKey, idx, field, val) {
+      state.months[mKey].expenses[idx][field] = field === 'amount' ? (parseFloat(val) || 0) : val;
+      saveState(false);
+      updateBudgetSummary(state.months[mKey]);
+    }
+    function deleteMonthExpense(mKey, idx) { state.months[mKey].expenses.splice(idx, 1); saveState(true, 'Transaction removed'); renderMonthly(); }
+
+    // =========================================================================
+    // 12. VIEW 4: ANNUAL OVERVIEW RENDERER
+    // =========================================================================
+    function renderAnnual() {
+      const acadBtn = document.getElementById('cycle-academic-btn');
+      const calBtn = document.getElementById('cycle-calendar-btn');
+      if (state.yearCycle === 'academic') {
+        acadBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-espresso text-cream transition';
+        calBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-mocha hover:text-espresso transition';
+      } else {
+        calBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-espresso text-cream transition';
+        acadBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-mocha hover:text-espresso transition';
+      }
+
+      const grid = document.getElementById('annual-12-months-grid');
+      grid.innerHTML = getOrderedMonths().map(m => {
+        const yearNum = state.yearCycle === 'academic' ? (state.baseYear + m.yearOffset) : state.baseYear;
+        const mData = state.months[m.key];
+        const noteDays = Object.keys(mData.dayNotes || {}).filter(d => mData.dayNotes[d]);
+        const priorityCount = (mData.priorities || []).filter(p => p.text.trim()).length;
+
+        let cellsHtml = '';
+        for (let i = 0; i < m.startDay; i++) cellsHtml += `<span class="text-[10px]"></span>`;
+        for (let d = 1; d <= m.days; d++) {
+          const hasNote = Boolean(mData.dayNotes && mData.dayNotes[d]);
+          cellsHtml += `<span class="text-[10px] leading-5 rounded-full ${hasNote ? 'bg-sage text-paper font-bold' : 'text-mocha'}">${d}</span>`;
+        }
+
+        return `
+          <div onclick="navigateTo('monthly', '${m.key}')" class="group cursor-pointer rounded-xl bg-cream/70 hover:bg-sage-light/40 border border-sand hover:border-sage transition p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="font-editorial text-xl font-bold text-espresso group-hover:text-sage-dark transition">${m.name} <span class="text-sm font-normal text-mocha">${yearNum}</span></h4>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-paper border border-sand text-mocha">${noteDays.length} events</span>
+              </div>
+              <div class="grid grid-cols-7 text-center text-[9px] font-semibold text-taupe mb-1">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+              </div>
+              <div class="grid grid-cols-7 text-center gap-y-0.5">${cellsHtml}</div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-sand/70 flex items-center justify-between text-[11px] text-mocha">
+              <span>${priorityCount}/3 Priorities set</span>
+              <span class="text-sage-dark font-semibold">Open →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const goalsEl = document.getElementById('annual-goals-list');
+      goalsEl.innerHTML = state.annual.goals.map((g, idx) => `
+        <div class="p-3.5 rounded-xl bg-cream border border-sand space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-1">
+              <input type="checkbox" class="sage-checkbox" ${g.done ? 'checked' : ''} onchange="updateAnnualGoal(${idx}, 'done', this.checked)" />
+              <input type="text" value="${escapeAttr(g.title)}" onchange="updateAnnualGoal(${idx}, 'title', this.value)"
+                class="editorial-input w-full text-sm font-medium ${g.done ? 'line-through text-taupe' : 'text-espresso'}" />
+            </div>
+            <button onclick="deleteAnnualGoal(${idx})" class="text-taupe hover:text-terracotta text-xs px-1.5">✕</button>
+          </div>
+          <div class="flex items-center gap-3 pl-7">
+            <input type="range" min="0" max="100" value="${g.done ? 100 : g.progress}"
+              oninput="updateAnnualGoal(${idx}, 'progress', this.value)"
+              class="w-full accent-[#5E715D] h-1.5 bg-sand rounded-lg cursor-pointer" />
+            <span class="text-xs font-semibold text-sage-dark w-10 text-right">${g.done ? 100 : g.progress}%</span>
+          </div>
+        </div>
+      `).join('');
+
+      const datesEl = document.getElementById('annual-dates-list');
+      datesEl.innerHTML = state.annual.importantDates.map((d, idx) => `
+        <div class="flex items-center gap-2 p-2.5 rounded-xl bg-cream border border-sand">
+          <input type="text" value="${escapeAttr(d.date)}" onchange="updateImportantDate(${idx}, 'date', this.value)"
+            class="editorial-input w-28 text-xs font-semibold text-sage-dark shrink-0" />
+          <input type="text" value="${escapeAttr(d.title)}" onchange="updateImportantDate(${idx}, 'title', this.value)"
+            class="editorial-input flex-1 text-sm text-espresso" />
+          <select onchange="updateImportantDate(${idx}, 'type', this.value)" class="bg-paper border border-sand rounded-lg px-2 py-1 text-[11px] text-mocha">
+            <option value="Academic" ${d.type === 'Academic' ? 'selected' : ''}>Academic</option>
+            <option value="Exam" ${d.type === 'Exam' ? 'selected' : ''}>Exam</option>
+            <option value="Holiday" ${d.type === 'Holiday' ? 'selected' : ''}>Holiday</option>
+          </select>
+          <button onclick="deleteImportantDate(${idx})" class="text-taupe hover:text-terracotta text-xs px-1">✕</button>
+        </div>
+      `).join('');
+
+      const msEl = document.getElementById('annual-milestones-list');
+      msEl.innerHTML = state.annual.milestones.map((ms, idx) => `
+        <div class="p-4 rounded-xl border transition ${ms.done ? 'bg-sage-light/40 border-sage/40' : 'bg-cream border-sand'} space-y-2">
+          <div class="flex items-center justify-between">
+            <input type="text" value="${escapeAttr(ms.term)}" onchange="updateMilestone(${idx}, 'term', this.value)"
+              class="editorial-input w-24 text-[11px] uppercase tracking-wider font-bold text-sage-dark" />
+            <div class="flex items-center gap-2">
+              <input type="checkbox" class="sage-checkbox" ${ms.done ? 'checked' : ''} onchange="updateMilestone(${idx}, 'done', this.checked)" />
+              <button onclick="deleteMilestone(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+            </div>
+          </div>
+          <input type="text" value="${escapeAttr(ms.title)}" onchange="updateMilestone(${idx}, 'title', this.value)"
+            class="editorial-input w-full font-editorial text-lg font-bold text-espresso" />
+          <input type="text" value="${escapeAttr(ms.desc)}" onchange="updateMilestone(${idx}, 'desc', this.value)"
+            class="editorial-input w-full text-xs text-mocha" />
+        </div>
+      `).join('');
+
+      const vbEl = document.getElementById('vision-board-grid');
+      const cardTones = ['bg-sage-light/50 border-sage/30', 'bg-beige/70 border-sand', 'bg-cream border-sand', 'bg-sage-light/30 border-sage/20'];
+      vbEl.innerHTML = state.annual.visionBoard.map((vb, idx) => `
+        <div class="p-5 rounded-2xl border ${cardTones[idx % cardTones.length]} flex flex-col justify-between space-y-3">
+          <div>
+            <input type="text" value="${escapeAttr(vb.tag)}" onchange="updateVisionCard(${idx}, 'tag', this.value)"
+              class="editorial-input text-[10px] uppercase tracking-[0.18em] font-bold text-sage-dark w-full mb-1" />
+            <input type="text" value="${escapeAttr(vb.title)}" onchange="updateVisionCard(${idx}, 'title', this.value)"
+              class="editorial-input font-editorial text-2xl font-semibold text-espresso w-full" />
+          </div>
+          <textarea rows="3" onchange="updateVisionCard(${idx}, 'quote', this.value)"
+            class="bg-transparent text-xs text-mocha leading-relaxed resize-none focus:outline-none">${escapeHtml(vb.quote)}</textarea>
+        </div>
+      `).join('');
+
+      const acEl = document.getElementById('annual-achievements-list');
+      acEl.innerHTML = state.annual.achievements.length === 0
+        ? `<p class="text-xs text-mocha py-4 text-center">No achievements logged yet.</p>`
+        : state.annual.achievements.map((ac, idx) => `
+          <div class="flex items-center gap-2.5 p-3 rounded-xl bg-cream border border-sand">
+            <span class="text-sage text-sm">✦</span>
+            <input type="text" value="${escapeAttr(ac.date)}" onchange="updateAchievement(${idx}, 'date', this.value)"
+              class="editorial-input w-20 text-xs font-semibold text-mocha" />
+            <input type="text" value="${escapeAttr(ac.title)}" onchange="updateAchievement(${idx}, 'title', this.value)"
+              class="editorial-input flex-1 text-sm text-espresso" />
+            <button onclick="deleteAchievement(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+          </div>
+        `).join('');
+
+      document.querySelectorAll('[data-annual-ref]').forEach(el => {
+        const key = el.dataset.annualRef;
+        el.value = state.annual.reflection[key] || '';
+        el.oninput = (e) => { state.annual.reflection[key] = e.target.value; saveState(false); };
+      });
+    }
+
+    function updateAnnualGoal(idx, field, val) {
+      state.annual.goals[idx][field] = field === 'progress' ? Number(val) : val;
+      if (field === 'done' && val) state.annual.goals[idx].progress = 100;
+      saveState(false);
+      renderAnnual();
+    }
+    function deleteAnnualGoal(idx) { state.annual.goals.splice(idx, 1); saveState(true, 'Goal removed'); renderAnnual(); }
+    function updateImportantDate(idx, field, val) { state.annual.importantDates[idx][field] = val; saveState(false); }
+    function deleteImportantDate(idx) { state.annual.importantDates.splice(idx, 1); saveState(true, 'Date removed'); renderAnnual(); }
+    function updateMilestone(idx, field, val) { state.annual.milestones[idx][field] = val; saveState(false); renderAnnual(); }
+    function deleteMilestone(idx) { state.annual.milestones.splice(idx, 1); saveState(true, 'Milestone removed'); renderAnnual(); }
+    function updateVisionCard(idx, field, val) { state.annual.visionBoard[idx][field] = val; saveState(false); }
+    function updateAchievement(idx, field, val) { state.annual.achievements[idx][field] = val; saveState(false); }
+    function deleteAchievement(idx) { state.annual.achievements.splice(idx, 1); saveState(true, 'Entry removed'); renderAnnual(); }
+
+    // =========================================================================
+    // 13. VIEW 5: COURSES, ATTENDANCE, EXAMS & CGPA RENDERER
+    // =========================================================================
+    function renderCourses() {
+      const { termGpa, cgpa } = calculateGPAStats();
+      document.getElementById('courses-header-gpa').textContent = termGpa;
+      document.getElementById('courses-header-cgpa').textContent = cgpa;
+      document.getElementById('cgpa-inline-result').textContent = cgpa;
+
+      const priorCrInput = document.getElementById('cgpa-prior-credits');
+      const priorGpaInput = document.getElementById('cgpa-prior-gpa');
+      priorCrInput.value = state.cgpaHistory?.priorCredits || 0;
+      priorGpaInput.value = state.cgpaHistory?.priorGpa || 0;
+      priorCrInput.oninput = (e) => {
+        if (!state.cgpaHistory) state.cgpaHistory = {};
+        state.cgpaHistory.priorCredits = parseFloat(e.target.value) || 0;
+        saveState(false);
+        const updated = calculateGPAStats();
+        document.getElementById('courses-header-cgpa').textContent = updated.cgpa;
+        document.getElementById('cgpa-inline-result').textContent = updated.cgpa;
+      };
+      priorGpaInput.oninput = (e) => {
+        if (!state.cgpaHistory) state.cgpaHistory = {};
+        state.cgpaHistory.priorGpa = parseFloat(e.target.value) || 0;
+        saveState(false);
+        const updated = calculateGPAStats();
+        document.getElementById('courses-header-cgpa').textContent = updated.cgpa;
+        document.getElementById('cgpa-inline-result').textContent = updated.cgpa;
+      };
+
+      const cBody = document.getElementById('courses-table-body');
+      const gradeOptions = Object.keys(GRADE_POINTS);
+      cBody.innerHTML = state.courses.length === 0
+        ? `<tr><td colspan="7" class="py-6 text-center text-xs text-mocha">No courses enrolled yet. Click "+ Add Course" above.</td></tr>`
+        : state.courses.map((c, idx) => {
+          const att = Number(c.attended) || 0;
+          const tot = Number(c.totalClasses) || 0;
+          const pct = tot > 0 ? Math.round((att / tot) * 100) : 100;
+          const badgeCls = pct >= 75 ? 'bg-sage-light text-sage-dark' : 'bg-terracotta/15 text-terracotta';
+
+          return `
+            <tr class="hover:bg-cream/60 transition">
+              <td class="py-2.5 px-2">
+                <input type="text" value="${escapeAttr(c.code)}" onchange="updateCourse(${idx}, 'code', this.value)"
+                  class="editorial-input w-24 font-semibold text-sage-dark text-xs uppercase" />
+              </td>
+              <td class="py-2.5 px-2">
+                <input type="text" value="${escapeAttr(c.title)}" onchange="updateCourse(${idx}, 'title', this.value)"
+                  class="editorial-input w-full font-medium text-espresso" />
+              </td>
+              <td class="py-2.5 px-2">
+                <input type="text" value="${escapeAttr(c.prof)}" onchange="updateCourse(${idx}, 'prof', this.value)"
+                  class="editorial-input w-full text-xs text-mocha" />
+              </td>
+              <td class="py-2.5 px-2">
+                <div class="flex items-center gap-1.5">
+                  <input type="number" min="0" value="${att}" onchange="updateCourse(${idx}, 'attended', this.value)"
+                    class="soft-field w-12 px-1.5 py-1 text-xs text-center font-code" title="Attended sessions" />
+                  <span class="text-taupe text-xs">/</span>
+                  <input type="number" min="0" value="${tot}" onchange="updateCourse(${idx}, 'totalClasses', this.value)"
+                    class="soft-field w-12 px-1.5 py-1 text-xs text-center font-code" title="Total sessions" />
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-code font-semibold ${badgeCls}">${pct}%</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-2 text-center">
+                <input type="number" step="0.5" min="0" max="10" value="${c.credits}" onchange="updateCourse(${idx}, 'credits', this.value)"
+                  class="editorial-input w-14 text-center font-code font-semibold text-espresso" />
+              </td>
+              <td class="py-2.5 px-2">
+                <select onchange="updateCourse(${idx}, 'grade', this.value)" class="soft-field px-2 py-1 text-xs font-semibold text-espresso">
+                  ${gradeOptions.map(g => `<option value="${g}" ${c.grade === g ? 'selected' : ''}>${g === 'IP' ? 'In Progress' : g}</option>`).join('')}
+                </select>
+              </td>
+              <td class="py-2.5 px-2 text-right">
+                <button onclick="deleteCourse(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      const filterVal = document.getElementById('assignment-filter').value;
+      const aBody = document.getElementById('assignments-table-body');
+      const filteredAssignments = state.assignments.filter(a => {
+        if (filterVal === 'pending') return !a.done;
+        if (filterVal === 'completed') return a.done;
+        return true;
+      });
+
+      aBody.innerHTML = filteredAssignments.length === 0
+        ? `<tr><td colspan="6" class="py-6 text-center text-xs text-mocha">No assignments matching this filter.</td></tr>`
+        : filteredAssignments.map(a => {
+          const realIdx = state.assignments.findIndex(x => x.id === a.id);
+          return `
+            <tr class="hover:bg-cream/60 transition">
+              <td class="py-2.5 px-2">
+                <input type="checkbox" class="sage-checkbox" ${a.done ? 'checked' : ''} onchange="toggleAssignmentDone('${a.id}')" />
+              </td>
+              <td class="py-2.5 px-2">
+                <input type="text" value="${escapeAttr(a.title)}" onchange="updateAssignment(${realIdx}, 'title', this.value)"
+                  class="editorial-input w-full font-medium ${a.done ? 'line-through text-taupe' : 'text-espresso'}" />
+              </td>
+              <td class="py-2.5 px-2">
+                <input type="text" value="${escapeAttr(a.course)}" onchange="updateAssignment(${realIdx}, 'course', this.value)"
+                  class="editorial-input w-24 text-xs font-semibold text-sage-dark uppercase" />
+              </td>
+              <td class="py-2.5 px-2">
+                <input type="date" value="${escapeAttr(a.due)}" onchange="updateAssignment(${realIdx}, 'due', this.value)"
+                  class="editorial-input text-xs font-code text-mocha" />
+              </td>
+              <td class="py-2.5 px-2">
+                <select onchange="updateAssignment(${realIdx}, 'priority', this.value)" class="soft-field px-2 py-1 text-xs font-semibold ${priorityTextClass(a.priority)}">
+                  <option value="High" ${a.priority === 'High' ? 'selected' : ''}>High</option>
+                  <option value="Medium" ${a.priority === 'Medium' ? 'selected' : ''}>Medium</option>
+                  <option value="Low" ${a.priority === 'Low' ? 'selected' : ''}>Low</option>
+                </select>
+              </td>
+              <td class="py-2.5 px-2 text-right">
+                <button onclick="deleteAssignment(${realIdx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      const examsGrid = document.getElementById('exams-cards-grid');
+      examsGrid.innerHTML = state.exams.length === 0
+        ? `<div class="col-span-full py-6 text-center text-xs text-mocha">No exams added yet. Click "+ Add Exam" above.</div>`
+        : state.exams.map((ex, idx) => `
+          <div class="p-4 rounded-2xl bg-cream border border-sand space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <input type="text" value="${escapeAttr(ex.course)}" onchange="updateExam(${idx}, 'course', this.value)"
+                  class="editorial-input w-24 text-xs font-bold uppercase text-sage-dark" />
+                <button onclick="deleteExam(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </div>
+              <input type="text" value="${escapeAttr(ex.title)}" onchange="updateExam(${idx}, 'title', this.value)"
+                class="editorial-input w-full font-editorial text-xl font-bold text-espresso" />
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block text-[10px] uppercase text-taupe font-semibold">Date</label>
+                  <input type="date" value="${escapeAttr(ex.date)}" onchange="updateExam(${idx}, 'date', this.value)"
+                    class="editorial-input w-full text-xs font-code text-espresso" />
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase text-taupe font-semibold">Room / Seat</label>
+                  <input type="text" value="${escapeAttr(ex.room)}" onchange="updateExam(${idx}, 'room', this.value)"
+                    class="editorial-input w-full text-xs text-espresso" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase text-taupe font-semibold mt-1">Syllabus Topics & Prep Checklist</label>
+                <textarea rows="2" onchange="updateExam(${idx}, 'topics', this.value)"
+                  class="soft-field bg-paper w-full p-2 text-xs text-mocha mt-1 resize-none">${escapeHtml(ex.topics)}</textarea>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-sand flex items-center justify-between">
+              <span class="text-[11px] text-mocha font-medium">Prep Readiness:</span>
+              <div class="flex gap-1">
+                ${[1, 2, 3, 4, 5].map(lvl => `
+                  <button onclick="updateExam(${idx}, 'confidence', ${lvl})"
+                    class="w-5 h-5 rounded-full text-[10px] font-bold transition ${
+                      lvl <= (ex.confidence || 0) ? 'bg-sage text-paper' : 'bg-paper border border-sand text-taupe'
+                    }">${lvl}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function updateCourse(idx, field, val) {
+      const numericFields = ['credits', 'attended', 'totalClasses'];
+      state.courses[idx][field] = numericFields.includes(field) ? (parseFloat(val) || 0) : val;
+      saveState(false);
+      renderCourses();
+    }
+    function deleteCourse(idx) { state.courses.splice(idx, 1); saveState(true, 'Course removed'); renderCourses(); }
+    function toggleAssignmentDone(id) {
+      const item = state.assignments.find(a => a.id === id);
+      if (item) { item.done = !item.done; saveState(false); renderActiveView(); }
+    }
+    function updateAssignment(idx, field, val) { state.assignments[idx][field] = val; saveState(false); renderCourses(); }
+    function deleteAssignment(idx) { state.assignments.splice(idx, 1); saveState(true, 'Assignment removed'); renderCourses(); }
+    function updateExam(idx, field, val) { state.exams[idx][field] = val; saveState(false); renderCourses(); }
+    function deleteExam(idx) { state.exams.splice(idx, 1); saveState(true, 'Exam removed'); renderCourses(); }
+
+    // =========================================================================
+    // 14. VIEW 6: LECTURE NOTES, READING TRACKER & PROJECTS
+    // =========================================================================
+    function renderNotesHub() {
+      const searchQ = (document.getElementById('lecture-search-input').value || '').toLowerCase();
+      const notesGrid = document.getElementById('lecture-notes-grid');
+      const filteredNotes = (state.lectureNotes || []).filter(n =>
+        n.title.toLowerCase().includes(searchQ) ||
+        n.course.toLowerCase().includes(searchQ) ||
+        n.body.toLowerCase().includes(searchQ)
+      );
+
+      notesGrid.innerHTML = filteredNotes.length === 0
+        ? `<div class="col-span-full py-6 text-center text-xs text-mocha">No lecture notes found. Click "+ New Note" to create one.</div>`
+        : filteredNotes.map(n => {
+          const realIdx = state.lectureNotes.findIndex(x => x.id === n.id);
+          return `
+            <div class="p-4 rounded-2xl bg-cream border border-sand space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <input type="text" value="${escapeAttr(n.course)}" onchange="updateLectureNote(${realIdx}, 'course', this.value)"
+                    class="editorial-input w-24 text-xs font-bold uppercase text-sage-dark" placeholder="COURSE" />
+                  <input type="date" value="${escapeAttr(n.date)}" onchange="updateLectureNote(${realIdx}, 'date', this.value)"
+                    class="editorial-input text-xs font-code text-mocha" />
+                </div>
+                <button onclick="deleteLectureNote(${realIdx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </div>
+              <input type="text" value="${escapeAttr(n.title)}" onchange="updateLectureNote(${realIdx}, 'title', this.value)"
+                class="editorial-input w-full font-editorial text-xl font-bold text-espresso" placeholder="Lecture Title" />
+              <textarea rows="4" onchange="updateLectureNote(${realIdx}, 'body', this.value)"
+                class="soft-field bg-paper w-full p-3 text-xs text-espresso leading-relaxed resize-none" placeholder="Key concepts, formulas, definitions...">${escapeHtml(n.body)}</textarea>
+            </div>
+          `;
+        }).join('');
+
+      // Reading Tracker
+      const readContainer = document.getElementById('reading-list-container');
+      readContainer.innerHTML = (state.readings || []).length === 0
+        ? `<p class="text-xs text-mocha py-4 text-center">No readings tracked yet.</p>`
+        : state.readings.map((r, idx) => {
+          const read = Number(r.pagesRead) || 0;
+          const tot = Math.max(1, Number(r.totalPages) || 1);
+          const pct = Math.min(100, Math.round((read / tot) * 100));
+          return `
+            <div class="p-3.5 rounded-xl bg-cream border border-sand space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <input type="text" value="${escapeAttr(r.course)}" onchange="updateReading(${idx}, 'course', this.value)"
+                  class="editorial-input w-20 text-[11px] font-bold uppercase text-sage-dark" />
+                <input type="text" value="${escapeAttr(r.title)}" onchange="updateReading(${idx}, 'title', this.value)"
+                  class="editorial-input flex-1 text-xs font-semibold text-espresso" />
+                <button onclick="deleteReading(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-mocha">Pages:</span>
+                <input type="number" min="0" value="${read}" onchange="updateReading(${idx}, 'pagesRead', this.value)"
+                  class="soft-field bg-paper w-16 px-2 py-1 text-xs font-code text-center" />
+                <span class="text-taupe">/</span>
+                <input type="number" min="1" value="${tot}" onchange="updateReading(${idx}, 'totalPages', this.value)"
+                  class="soft-field bg-paper w-16 px-2 py-1 text-xs font-code text-center" />
+                <div class="flex-1 bg-sand h-1.5 rounded-full overflow-hidden ml-2">
+                  <div class="bg-sage h-full rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <span class="font-code text-[11px] font-semibold text-sage-dark w-10 text-right">${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      // Project Management
+      const projContainer = document.getElementById('projects-list-container');
+      projContainer.innerHTML = (state.projects || []).length === 0
+        ? `<p class="text-xs text-mocha py-4 text-center">No academic projects added yet.</p>`
+        : state.projects.map((pr, pIdx) => {
+          const steps = pr.steps || [];
+          const doneSteps = steps.filter(s => s.done).length;
+          const pct = steps.length > 0 ? Math.round((doneSteps / steps.length) * 100) : 0;
+          return `
+            <div class="p-4 rounded-xl bg-cream border border-sand space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <input type="text" value="${escapeAttr(pr.course)}" onchange="updateProject(${pIdx}, 'course', this.value)"
+                  class="editorial-input w-20 text-[11px] font-bold uppercase text-sage-dark" />
+                <input type="text" value="${escapeAttr(pr.title)}" onchange="updateProject(${pIdx}, 'title', this.value)"
+                  class="editorial-input flex-1 text-sm font-semibold text-espresso" />
+                <button onclick="deleteProject(${pIdx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-mocha">
+                <span>Due: <input type="date" value="${escapeAttr(pr.due)}" onchange="updateProject(${pIdx}, 'due', this.value)" class="editorial-input font-code text-xs" /></span>
+                <span class="font-semibold text-sage-dark">${pct}% Complete</span>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                ${steps.map((st, sIdx) => `
+                  <div class="flex items-center gap-2">
+                    <input type="checkbox" class="sage-checkbox" ${st.done ? 'checked' : ''} onchange="toggleProjectStep(${pIdx}, ${sIdx})" />
+                    <input type="text" value="${escapeAttr(st.text)}" onchange="updateProjectStepText(${pIdx}, ${sIdx}, this.value)"
+                      class="editorial-input flex-1 text-xs ${st.done ? 'line-through text-taupe' : 'text-espresso'}" />
+                  </div>
+                `).join('')}
+                <button onclick="addProjectStep(${pIdx})" class="text-[11px] text-sage-dark font-semibold hover:underline pt-1">+ Add Milestone Step</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function updateLectureNote(idx, field, val) { state.lectureNotes[idx][field] = val; saveState(false); }
+    function deleteLectureNote(idx) { state.lectureNotes.splice(idx, 1); saveState(true, 'Note deleted'); renderNotesHub(); }
+    function updateReading(idx, field, val) {
+      state.readings[idx][field] = (field === 'pagesRead' || field === 'totalPages') ? (parseInt(val, 10) || 0) : val;
+      saveState(false);
+      renderNotesHub();
+    }
+    function deleteReading(idx) { state.readings.splice(idx, 1); saveState(true, 'Reading removed'); renderNotesHub(); }
+    function updateProject(idx, field, val) { state.projects[idx][field] = val; saveState(false); }
+    function deleteProject(idx) { state.projects.splice(idx, 1); saveState(true, 'Project removed'); renderNotesHub(); }
+    function toggleProjectStep(pIdx, sIdx) { state.projects[pIdx].steps[sIdx].done = !state.projects[pIdx].steps[sIdx].done; saveState(false); renderNotesHub(); }
+    function updateProjectStepText(pIdx, sIdx, val) { state.projects[pIdx].steps[sIdx].text = val; saveState(false); }
+    function addProjectStep(pIdx) { state.projects[pIdx].steps.push({ text: 'New milestone step', done: false }); saveState(false); renderNotesHub(); }
+
+    // =========================================================================
+    // 15. VIEW 7: PRODUCTIVITY, TIMER, JOURNAL & REMINDERS
+    // =========================================================================
+    function renderProductivity() {
+      updateTimerDisplays();
+
+      const logsEl = document.getElementById('study-logs-list');
+      logsEl.innerHTML = (state.studyLogs || []).length === 0
+        ? `<p class="text-mocha py-2">No study sessions logged yet.</p>`
+        : state.studyLogs.slice(0, 12).map(l => `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-cream border border-sand/70">
+            <span class="font-medium text-espresso truncate pr-2">${escapeHtml(l.subject)}</span>
+            <span class="font-code text-sage-dark font-semibold shrink-0">${l.minutes}m · ${l.date}</span>
+          </div>
+        `).join('');
+
+      const journalEl = document.getElementById('journal-entries-list');
+      journalEl.innerHTML = (state.journalEntries || []).length === 0
+        ? `<p class="text-xs text-mocha py-6 text-center">No journal entries yet. Click "+ New Entry" to reflect.</p>`
+        : state.journalEntries.map((j, idx) => `
+          <div class="p-3.5 rounded-xl bg-cream border border-sand space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input type="date" value="${escapeAttr(j.date)}" onchange="updateJournalEntry(${idx}, 'date', this.value)"
+                  class="editorial-input font-code text-xs text-mocha" />
+                <input type="text" value="${escapeAttr(j.mood)}" onchange="updateJournalEntry(${idx}, 'mood', this.value)"
+                  class="editorial-input w-28 text-xs font-semibold text-sage-dark" placeholder="Mood" />
+              </div>
+              <button onclick="deleteJournalEntry(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+            </div>
+            <textarea rows="3" onchange="updateJournalEntry(${idx}, 'text', this.value)"
+              class="soft-field bg-paper w-full p-2.5 text-xs text-espresso leading-relaxed resize-none">${escapeHtml(j.text)}</textarea>
+          </div>
+        `).join('');
+
+      const remEl = document.getElementById('reminders-board-list');
+      remEl.innerHTML = (state.reminders || []).length === 0
+        ? `<p class="text-xs text-mocha py-6 text-center">No reminders pinned yet.</p>`
+        : state.reminders.map((r, idx) => `
+          <div class="p-3 rounded-xl bg-cream border border-sand flex items-start gap-2.5">
+            <input type="checkbox" class="sage-checkbox mt-0.5" ${r.done ? 'checked' : ''} onchange="toggleReminder(${idx})" />
+            <div class="flex-1 min-w-0 space-y-1">
+              <input type="text" value="${escapeAttr(r.tag)}" onchange="updateReminder(${idx}, 'tag', this.value)"
+                class="editorial-input text-[10px] uppercase tracking-wider font-bold text-sage-dark w-24" />
+              <input type="text" value="${escapeAttr(r.title)}" onchange="updateReminder(${idx}, 'title', this.value)"
+                class="editorial-input w-full text-xs font-medium ${r.done ? 'line-through text-taupe' : 'text-espresso'}" />
+            </div>
+            <button onclick="deleteReminder(${idx})" class="text-taupe hover:text-terracotta text-xs">✕</button>
+          </div>
+        `).join('');
+    }
+
+    function updateJournalEntry(idx, field, val) { state.journalEntries[idx][field] = val; saveState(false); }
+    function deleteJournalEntry(idx) { state.journalEntries.splice(idx, 1); saveState(true, 'Entry removed'); renderProductivity(); }
+    function toggleReminder(idx) { state.reminders[idx].done = !state.reminders[idx].done; saveState(false); renderProductivity(); }
+    function updateReminder(idx, field, val) { state.reminders[idx][field] = val; saveState(false); }
+    function deleteReminder(idx) { state.reminders.splice(idx, 1); saveState(true, 'Reminder removed'); renderProductivity(); }
+
+    // =========================================================================
+    // 16. VIEW 8: STUDENT PROFILE RENDERER
+    // =========================================================================
+    function renderProfile() {
+      document.querySelectorAll('[data-profile]').forEach(el => {
+        const key = el.dataset.profile;
+        el.value = state.profile[key] || '';
+        el.oninput = (e) => {
+          state.profile[key] = e.target.value;
+          saveState(false);
+        };
+      });
+    }
+
+    function priorityBadgeClass(p) {
+      if (p === 'High') return 'bg-terracotta/15 text-terracotta';
+      if (p === 'Medium') return 'bg-ochre/20 text-espresso';
+      return 'bg-sage-light text-sage-dark';
+    }
+    function priorityTextClass(p) {
+      if (p === 'High') return 'text-terracotta';
+      if (p === 'Medium') return 'text-espresso';
+      return 'text-sage-dark';
+    }
+
+    // =========================================================================
+    // 17. BOOTSTRAP & EVENT WIRING
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+      initPwaEnvironment();
+
+      const loaded = await readFromIndexedDB();
+      if (loaded && loaded.months && loaded.profile) {
+        state = loaded;
+        // Backfill newer fields seamlessly if upgrading from older state
+        if (!state.dailyEntries) state.dailyEntries = {};
+        if (!state.lectureNotes) state.lectureNotes = [];
+        if (!state.readings) state.readings = [];
+        if (!state.projects) state.projects = [];
+        if (!state.studyLogs) state.studyLogs = [];
+        if (!state.journalEntries) state.journalEntries = [];
+        if (!state.reminders) state.reminders = [];
+        if (!state.cgpaHistory) state.cgpaHistory = { priorCredits: 0, priorGpa: 0 };
+      } else {
+        state = createDemoState();
+        await writeToIndexedDB(state);
+      }
+
+      // Navigation wiring
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      });
+      const closeSidebar = () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      };
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
+
+      // PWA Install Button inside modal
+      document.getElementById('modal-install-btn').addEventListener('click', triggerNativeInstall);
+
+      // Daily add todo
+      document.getElementById('add-daily-todo-btn').addEventListener('click', () => {
+        const entry = ensureDailyEntry(state.activeDailyDate || getTodayISODate());
+        entry.todos.push({ id: 'dt_' + Date.now(), text: 'New daily task', done: false });
+        saveState(true, 'Added daily task');
+        renderDaily();
+      });
+
+      // Weekly add buttons
+      document.getElementById('add-schedule-block-btn').addEventListener('click', () => quickAddBlockForDay('Mon'));
+      document.getElementById('add-weekly-todo-btn').addEventListener('click', () => {
+        state.weekly.todos.push({ id: 'wt_' + Date.now(), text: 'New weekly priority', done: false });
+        saveState(true, 'Added weekly task');
+        renderWeekly();
+      });
+
+      // Monthly add buttons
+      document.getElementById('add-month-task-btn').addEventListener('click', () => {
+        state.months[state.activeMonthKey].tasks.push({ id: 'mt_' + Date.now(), text: 'New Deliverable', course: 'Course', due: 'End of month', done: false });
+        saveState(true, 'Added monthly deliverable');
+        renderMonthly();
+      });
+      document.getElementById('add-month-habit-btn').addEventListener('click', () => {
+        state.months[state.activeMonthKey].habits.push({ name: 'New Daily Habit', checks: {} });
+        saveState(true, 'Added habit row');
+        renderMonthly();
+      });
+      document.getElementById('add-expense-btn').addEventListener('click', () => {
+        state.months[state.activeMonthKey].expenses.push({ id: 'ex_' + Date.now(), title: 'Campus Coffee / Supplies', category: 'General', amount: 15 });
+        saveState(true, 'Added expense');
+        renderMonthly();
+      });
+
+      // Annual toggles & add buttons
+      document.getElementById('cycle-academic-btn').addEventListener('click', () => {
+        state.yearCycle = 'academic';
+        saveState(true, 'Academic Year (Aug–Jul)');
+        renderActiveView();
+      });
+      document.getElementById('cycle-calendar-btn').addEventListener('click', () => {
+        state.yearCycle = 'calendar';
+        saveState(true, 'Calendar Year (Jan–Dec)');
+        renderActiveView();
+      });
+      document.getElementById('add-annual-goal-btn').addEventListener('click', () => {
+        state.annual.goals.push({ id: 'ag_' + Date.now(), title: 'New Academic Goal', category: 'Academic', progress: 0, done: false });
+        saveState(true, 'Added annual goal');
+        renderAnnual();
+      });
+      document.getElementById('add-holiday-btn').addEventListener('click', () => {
+        state.annual.importantDates.push({ id: 'id_' + Date.now(), date: 'TBD', title: 'Important Academic Date', type: 'Academic' });
+        saveState(true, 'Added important date');
+        renderAnnual();
+      });
+      document.getElementById('add-milestone-btn').addEventListener('click', () => {
+        state.annual.milestones.push({ id: 'ms_' + Date.now(), term: 'Milestone', title: 'New Checkpoint', desc: 'Key deliverable', done: false });
+        saveState(true, 'Added milestone');
+        renderAnnual();
+      });
+      document.getElementById('add-achievement-btn').addEventListener('click', () => {
+        state.annual.achievements.push({ id: 'ac_' + Date.now(), date: '2026', title: 'New Achievement' });
+        saveState(true, 'Added achievement');
+        renderAnnual();
+      });
+
+      // Courses, Assignments & Exams add buttons
+      document.getElementById('add-course-btn').addEventListener('click', () => {
+        state.courses.push({ id: 'c_' + Date.now(), code: 'NEW 101', title: 'Course Title', prof: 'Instructor & Room', credits: 3, grade: 'A', attended: 10, totalClasses: 10 });
+        saveState(true, 'Added course');
+        renderCourses();
+      });
+      document.getElementById('add-assignment-btn').addEventListener('click', () => {
+        state.assignments.push({ id: 'a_' + Date.now(), title: 'New Assignment', course: 'COURSE', due: getTodayISODate(), priority: 'Medium', done: false });
+        saveState(true, 'Added assignment');
+        renderCourses();
+      });
+      document.getElementById('assignment-filter').addEventListener('change', renderCourses);
+      document.getElementById('add-exam-btn').addEventListener('click', () => {
+        state.exams.push({ id: 'e_' + Date.now(), course: 'COURSE', title: 'Final / Midterm Exam', date: getTodayISODate(), room: 'Hall A', topics: 'Key lecture modules', confidence: 3 });
+        saveState(true, 'Added exam card');
+        renderCourses();
+      });
+
+      // Notes, Readings & Projects add buttons
+      document.getElementById('lecture-search-input').addEventListener('input', renderNotesHub);
+      document.getElementById('add-lecture-note-btn').addEventListener('click', () => {
+        state.lectureNotes.unshift({ id: 'ln_' + Date.now(), course: 'COURSE', date: getTodayISODate(), title: 'New Lecture Summary', body: '' });
+        saveState(true, 'Created lecture note');
+        renderNotesHub();
+      });
+      document.getElementById('add-reading-btn').addEventListener('click', () => {
+        state.readings.push({ id: 'rd_' + Date.now(), course: 'COURSE', title: 'Textbook / Research Article', pagesRead: 0, totalPages: 200 });
+        saveState(true, 'Added reading item');
+        renderNotesHub();
+      });
+      document.getElementById('add-project-btn').addEventListener('click', () => {
+        state.projects.push({ id: 'pr_' + Date.now(), course: 'COURSE', title: 'New Academic Project', due: getTodayISODate(), steps: [{ text: 'Outline & research plan', done: false }] });
+        saveState(true, 'Added project');
+        renderNotesHub();
+      });
+
+      // Productivity add buttons
+      document.getElementById('add-journal-entry-btn').addEventListener('click', () => {
+        state.journalEntries.unshift({ id: 'je_' + Date.now(), date: getTodayISODate(), mood: 'Reflective', text: '' });
+        saveState(true, 'Created journal entry');
+        renderProductivity();
+      });
+      document.getElementById('add-reminder-note-btn').addEventListener('click', () => {
+        state.reminders.unshift({ id: 'rm_' + Date.now(), tag: 'Reminder', title: 'New campus reminder', done: false });
+        saveState(true, 'Added reminder');
+        renderProductivity();
+      });
+
+      // Backup & Restore JSON
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const filename = `Everyday-Student-Planner-Backup-${getTodayISODate()}.json`;
+        downloadTextAsset(filename, JSON.stringify(state, null, 2), 'application/json');
+        showToast('Planner backup downloaded');
+      });
+
+      document.getElementById('import-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (imported && imported.months && imported.profile) {
+              state = imported;
+              await writeToIndexedDB(state);
+              showToast('Planner restored from backup');
+              navigateTo(state.activeView || 'dashboard');
+            } else {
+              showToast('Invalid backup file format');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON backup');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Load Demo Data & Reset Blank
+      document.getElementById('load-demo-btn').addEventListener('click', () => {
+        openCustomModal({
+          title: 'Load Sample Academic Year?',
+          body: 'Populate the planner with realistic courses, attendance records, deadlines, lecture notes, and daily entries to explore every feature.',
+          confirmLabel: 'Load Sample Data',
+          onConfirm: async () => {
+            state = createDemoState();
+            await writeToIndexedDB(state);
+            showToast('Sample academic year loaded');
+            navigateTo('dashboard');
+          }
+        });
+      });
+
+      document.getElementById('clear-data-btn').addEventListener('click', () => {
+        openCustomModal({
+          title: 'Reset Planner to Blank Slate?',
+          body: 'This will clear all saved entries in IndexedDB so you can start fresh. Download a Backup JSON first if you wish to keep your current data.',
+          confirmLabel: 'Reset Blank',
+          onConfirm: async () => {
+            state = createBlankState();
+            await writeToIndexedDB(state);
+            showToast('Planner reset to blank template');
+            navigateTo('profile');
+          }
+        });
+      });
+
+      navigateTo(state.activeView || 'dashboard');
+    });
+  </script>
+</body>
+</html>
